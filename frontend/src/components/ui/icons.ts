@@ -23,6 +23,8 @@ export const ICON_NAMES = [
   "info",
   "moon",
   "paperclip",
+  "pencil",
+  "plus",
   "printer",
   "refresh",
   "search",
@@ -31,6 +33,8 @@ export const ICON_NAMES = [
   "spinner",
   "sun",
   "ticket",
+  "trash",
+  "upload",
   "user",
   "x",
 ] as const;

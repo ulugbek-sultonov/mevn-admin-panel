@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import type { AuthResponse } from "@/models/basic";
+import type { FieldError } from "@/models/catalog";
 
 export const TOKEN_KEY = "accessToken";
 
@@ -52,4 +53,11 @@ api.interceptors.response.use(undefined, async (error: AxiosError) => {
 export function errorMessage(e: unknown, fallback = "Error"): string {
   if (e instanceof AxiosError) return (e.response?.data as { message?: string } | undefined)?.message ?? e.message;
   return e instanceof Error ? e.message : fallback;
+}
+
+/** `{ field: message }` from a 400 validation response, for `AppFormField :error-text`. */
+export function fieldErrors(e: unknown): Record<string, string> {
+  if (!(e instanceof AxiosError)) return {};
+  const errors = (e.response?.data as { details?: { errors?: FieldError[] } } | undefined)?.details?.errors ?? [];
+  return Object.fromEntries(errors.map((err) => [err.path, err.msg]));
 }

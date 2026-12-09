@@ -6,6 +6,15 @@ export const MENU: SidebarSection[] = [
     id: "main",
     label: "menu.main",
     icon: "chart",
-    groups: [{ items: [{ id: "dashboard", label: "menu.dashboard", to: { name: "Dashboard" } }] }],
+    groups: [
+      {
+        items: [
+          { id: "dashboard", label: "menu.dashboard", to: { name: "Dashboard" } },
+          { id: "products", label: "menu.products", to: { name: "Products" } },
+          { id: "categories", label: "menu.categories", to: { name: "Categories" } },
+          { id: "images", label: "menu.images", to: { name: "Images" } },
+        ],
+      },
+    ],
   },
 ];
