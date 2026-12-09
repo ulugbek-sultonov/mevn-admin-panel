@@ -1,7 +1,9 @@
-# Backend: taklif etilayotgan arxitektura
+# Backend arxitekturasi
 
-> 2026-12-09. Bu hujjat backend'ni qanday qayta qurishni taklif qiladi. Kod hali o'zgartirilmagan.
-> Hozirgi holat va uning muammolari oxirida, [Hozirgi muammolar va yechimlar](#hozirgi-muammolar-va-yechimlar) bo'limida.
+> 2026-12-09 da taklif qilingan va o'sha kuni [o'tish rejasi](#otish-rejasi)ning hamma
+> 6 bosqichi bajarilgan. Kod shu hujjatga mos. Qayta qurishdan oldingi holat va uning
+> muammolari oxirida, [Eski kodning muammolari va yechimlar](#eski-kodning-muammolari-va-yechimlar)
+> bo'limida. Hali qilinmagan ishlar: [Ochiq qolganlar](#ochiq-qolganlar).
 
 ## Tamoyillar
 
@@ -310,16 +312,25 @@ Qoladi: `mongoose`, `express-validator`, `multer`, `jsonwebtoken`, `bcrypt`, `co
 
 ## Test
 
-Yangi paket qo'shilmaydi: Node'ning o'z `node:test` moduli, `fetch` va alohida test DB
-(`DB_URL=.../admin-panel-test`). `app.js` `listen` qilmagani uchun test uni `app.listen(0)`
+`npm test` — [test/api.test.js](test/api.test.js). Yangi paket yo'q: Node'ning o'z
+`node:test` moduli va `fetch`. `app.js` `listen` qilmagani uchun test uni `app.listen(0)`
 bilan tasodifiy portda ko'taradi.
 
-Hamma narsani emas, singanda zarar katta bo'ladigan joylarni test qilamiz:
+- **Baza:** `DB_URL` dagi baza nomiga `-test` qo'shiladi (`admin-panel` → `admin-panel-test`)
+  yoki `TEST_DB_URL` olinadi. Test bazasi boshida va oxirida tashlanadi (drop). Nomi `-test`
+  bilan tugamasa, test ishlamaydi, shuning uchun asosiy baza tasodifan o'chmaydi.
+- **Appwrite'ga murojaat qilinmaydi:** rasm yozuvi to'g'ridan DB'ga qo'yiladi.
 
-- login → refresh → logout, qayta ishlatilgan refresh → `401`;
-- himoyalangan endpoint token'siz → `401`;
-- validator ortiqcha maydonni (`createdBy`) o'tkazmaydi;
-- ishlatilayotgan kategoriya yoki rasmni o'chirish → `409`.
+Hamma narsani emas, singanda zarar katta bo'ladigan joylarni test qilamiz (7 ta test):
+
+- himoyalangan endpointlar token'siz → `401`;
+- noto'g'ri parol va noma'lum email bir xil `401`;
+- login → `/me` → refresh (token almashadi) → logout → refresh `401`; refresh token tanada yo'q;
+- almashtirilgan token grace'dan keyin qayta kelsa, joriy sessiya ham yopiladi;
+- takror kategoriya nomi → `409`;
+- validator `createdBy` va `_id` ni o'tkazmaydi (`POST` va `PATCH`);
+- ishlatilayotgan kategoriya yoki rasmni o'chirish → `409`;
+- mavjud bo'lmagan `category` va teskari chegirma sanalari → `400`.
 
 ## Ataylab qo'shilmaydigan narsalar
 
@@ -344,7 +355,7 @@ Har bir bosqich alohida chiqadi va ishlaydigan holatda qoladi.
 | 3 ✅ | **`images` (2026-12-09):** `src/modules/images` + `src/integrations/storage.js` (`node-appwrite`), `common/middlewares/upload.js` (5 MB, rasm turlari, `413`/`415`), `common/pagination.js`. Fayl diskka yozilmaydi; `url` saqlanmaydi, `fileId` dan hisoblanadi; DB yozuvi yiqilsa fayl bucket'dan o'chiriladi. `GET/POST /api/images`, `DELETE /api/images/:id` (`204`; mahsulotda ishlatilsa `409`, hozircha `pictureUrl` matni bo'yicha). `file.service.js`, `image.dto.js`, `axios`, `form-data` olib tashlandi | yo'q: frontend'da rasmlar sahifasi hali yo'q |
 | 4 ✅ | **`products` (2026-12-09):** `src/modules/products`. REST: `GET /api/products?page&limit&category&q`, `GET/PATCH/DELETE /api/products/:id`, `POST /api/products`. `pictureUrl` → `image` (ref), `author` → `createdBy` (faqat audit, `author.middleware` olib tashlandi), `status` → `isActive`, `discount` → `discountPercent`, `discountedPrice` virtual. Validatorlar + `matchedData`; `category` va `image` mavjudligi tekshiriladi; rasm va kategoriya o'chirishdagi `409` endi ref bo'yicha. Migratsiya skripti kerak bo'lmadi: `products` kolleksiyasi bo'sh edi. Validatsiya xatolari endi bir xil `{ path, msg }` shaklida, har maydonga bitta | yo'q: frontend'da mahsulotlar sahifasi hali yo'q |
 | 5 ✅ | **`auth` (2026-12-09):** `src/modules/auth` + `common/access-token.js`, `integrations/mailer.js`, `common/middlewares/rate-limit.js`. Refresh token — tasodifiy 32 bayt, DB'da sha256, cookie `path=/api/auth`, javob tanasida yo'q; `sessions` (TTL), rotation va 10 s dan keyingi qayta ishlatishda hamma sessiyalar yopiladi. Parol tiklash: bir martalik token, 15 daq, javob doim `204`; yangi parol hamma sessiyalarni yopadi. Login xatosi bitta xabar bilan `401`. Rate-limit: muvaffaqiyatsiz login 10 / 15 daq, parol tiklash 5 / 15 daq. Parol `trim`/`escape` siz, bcrypt 12; eski (`escape` qilingan) hash'lar birinchi login'da yangilanadi. `normalizeEmail` o'rniga faqat `lowercase`. `JWT_REFRESH_SECRET_KEY`, `/activation`, `/recovery-account`, `isActivated`, `tokens` kolleksiyasi ishlatilmaydi. Ildizdagi eski papkalar butunlay yo'qoldi | `POST /auth/refresh`, `POST /auth/reset-password`, `AuthResponse` dan `refreshToken`, `IUser` dan `isActivated` olib tashlandi. Eski cookie bilan kirganlar bir marta qayta login qiladi |
-| 6 | **Testlar** va `.env.example` yangilanadi | — |
+| 6 ✅ | **Testlar (2026-12-09):** `test/api.test.js`, `npm test`, alohida `-test` bazasi. `.env.example` 5-bosqichda yangilangan | — |
 
 2–5-bosqichlar bitta repo ichida bo'lgani uchun frontend shu commit'ning o'zida moslashtiriladi.
 Eski va yangi API'ni yonma-yon saqlash shart emas.
@@ -361,12 +372,25 @@ Eski va yangi API'ni yonma-yon saqlash shart emas.
 
 ---
 
-## Hozirgi muammolar va yechimlar
+## Ochiq qolganlar
 
-Hozirgi kod klassik qatlamli tuzilishda (`controllers/`, `services/`, `models/`, `routes/`),
+- **Paketlarning major yangilanishi:** `mongoose` 9, `nodemailer` 8, `bcrypt` 6. `npm audit` da
+  8 ta zaiflik qolgan, ulardan 3 tasi critical.
+- **Eski parolni qabul qilish yo'li:** `auth.service.js` dagi `legacyEscape`. Hamma foydalanuvchi
+  bir marta login qilgach olib tashlanadi. Shu bilan birga `auth.controller.js` dagi eski
+  `path=/` cookie'ni tozalash qatori ham ketadi.
+- **Proxy ortida ishga tushirilsa:** `app.set("trust proxy", 1)` kerak, aks holda rate-limit
+  hamma mijozni bitta IP deb sanaydi.
+- **Frontend sahifalari yo'q:** mahsulotlar, kategoriyalar, rasmlar va dashboard statistikasi
+  uchun API tayyor.
+- **Eski `tokens` kolleksiyasi** Atlas'da hali turibdi, kod uni ishlatmaydi.
+
+## Eski kodning muammolari va yechimlar
+
+Qayta qurishdan oldingi kod klassik qatlamli tuzilishda (`controllers/`, `services/`, `models/`, `routes/`),
 qatlamlar esa ko'p joyda buzilgan.
 
-| Hozirgi muammo | Yangi arxitekturada |
+| Eski kodda | Yangi arxitekturada |
 |---|---|
 | `GET /auth/get-user` hamma foydalanuvchini parol hash'i bilan qaytaradi | endpoint yo'q, `password` `select: false` |
 | Register ochiq, rollar yo'q: har kim admin | public register yo'q, `create-user` skripti |
