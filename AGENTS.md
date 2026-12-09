@@ -1,0 +1,16 @@
+# MEVN Admin Panel (`mevn-admin-panel`)
+
+Admin panel for products, categories and images. One repository, two apps:
+
+| Folder | What | Rules |
+|---|---|---|
+| `frontend/` | Vue 3 + Vite SPA | [frontend/AGENTS.md](frontend/AGENTS.md) |
+| `backend/` | Express + MongoDB API (`/api/*`), copied from `../admin-panel-MEVN-stack-/backend` | — |
+
+Each app has its own `package.json`, `node_modules` and `.env` (see `.env.example`). Run them separately:
+
+- `cd backend && npm run dev` — API on :8080
+- `cd frontend && npm run dev` — UI on :5173 (`VITE_API_URL=http://localhost:8080`)
+- `cd backend && npm run create-user -- <email> <name>` — add a user or reset their password (public register is closed)
+
+Backend target architecture and migration phases: [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).

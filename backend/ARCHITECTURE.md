@@ -1,0 +1,394 @@
+# Backend: taklif etilayotgan arxitektura
+
+> 2026-12-09. Bu hujjat backend'ni qanday qayta qurishni taklif qiladi. Kod hali o'zgartirilmagan.
+> Hozirgi holat va uning muammolari oxirida, [Hozirgi muammolar va yechimlar](#hozirgi-muammolar-va-yechimlar) bo'limida.
+
+## Tamoyillar
+
+1. **Modul = domen.** Kod `controllers/`, `services/`, `models/` kabi texnik qatlamlar
+   bo'yicha emas, `products/`, `categories/` kabi domenlar bo'yicha guruhlanadi. Bitta
+   funksiyani o'zgartirish uchun bitta papkani ochasiz.
+2. **Qatlamlar qat'iy.** `routes → controller → service → model`. Controller faqat HTTP
+   bilan ishlaydi, service faqat biznes mantiq va DB bilan. Hech kim qatlamdan sakramaydi.
+3. **Ishonch chegarasida tekshiruv.** Har bir kiruvchi body, params va query validator'dan
+   o'tadi. Service faqat tekshirilgan va oq ro'yxatdan o'tgan maydonlarni oladi.
+4. **Qoidani DB ushlaydi.** Unikallik, majburiy maydon va TTL — kodda emas, Mongo
+   indeksida bo'ladi.
+5. **Stek o'zgarmaydi, ortiqcha qatlam qo'shilmaydi.** JS (ESM), Express va Mongoose
+   qoladi. Faqat Express 4 → 5 ga ko'tariladi. Nimalar ataylab qo'shilmasligi
+   [oxirida](#ataylab-qoshilmaydigan-narsalar) yozilgan.
+
+## Umumiy ko'rinish
+
+```mermaid
+flowchart LR
+  FE["Vue SPA"] -->|"JSON · Bearer access<br/>httpOnly refresh cookie"| APP
+
+  subgraph APP["Express 5 — src/app.js"]
+    direction TB
+    GM["common/middlewares<br/>cors · json · cookieParser"]
+    subgraph MODS["modules/"]
+      direction LR
+      AUTH["auth"]
+      PROD["products"]
+      CAT["categories"]
+      IMG["images"]
+      STAT["stats"]
+    end
+    ERR["common/middlewares/error<br/>notFound + errorHandler"]
+    GM --> MODS --> ERR
+  end
+
+  CFG["config/env.js<br/>(bitta joyda, start'da tekshiriladi)"] -.-> APP
+  MODS --> DB[("MongoDB")]
+  IMG --> ST["integrations/storage<br/>node-appwrite"] --> AW[("Appwrite Storage")]
+  AUTH --> ML["integrations/mailer"] --> SMTP[("SMTP")]
+```
+
+## Papka tuzilmasi
+
+```
+backend/
+├─ src/
+│  ├─ server.js              # config → mongoose.connect → listen; SIGTERM'da yopish
+│  ├─ app.js                 # express app'ni yig'adi, listen qilmaydi (test va Vercel uchun)
+│  ├─ config/
+│  │  └─ env.js              # process.env'ni bir marta o'qiydi, tekshiradi, freeze qiladi
+│  ├─ common/
+│  │  ├─ http-error.js       # HttpError (hozirgi BaseError)
+│  │  ├─ pagination.js       # page/limit'ni o'qish, limit ≤ 100
+│  │  └─ middlewares/
+│  │     ├─ auth.js          # requireAuth
+│  │     ├─ validate.js      # express-validator natijasi → 400
+│  │     ├─ upload.js        # multer: 5 MB, faqat rasm mimetype
+│  │     ├─ rate-limit.js    # auth endpointlari uchun
+│  │     └─ error.js         # notFound, errorHandler
+│  ├─ integrations/
+│  │  ├─ storage.js          # upload(buffer, name) · remove(fileId) · viewUrl(fileId)
+│  │  └─ mailer.js           # send(to, subject, html)
+│  └─ modules/
+│     ├─ auth/
+│     │  ├─ auth.routes.js
+│     │  ├─ auth.controller.js
+│     │  ├─ auth.service.js
+│     │  ├─ auth.validators.js
+│     │  ├─ user.model.js
+│     │  └─ session.model.js
+│     ├─ products/           # product.routes · controller · service · validators · model
+│     ├─ categories/         # category.*
+│     ├─ images/             # image.*
+│     └─ stats/              # stats.routes · stats.service (model yo'q)
+├─ scripts/
+│  └─ create-user.js         # birinchi foydalanuvchini yaratish (npm run create-user)
+├─ test/                     # node:test
+└─ .env.example
+```
+
+Har bir modul ichida fayl vazifalari:
+
+| Fayl | Nima qiladi | Nima qilmaydi |
+|---|---|---|
+| `*.routes.js` | URL, metod, middleware zanjiri | mantiq |
+| `*.validators.js` | body, params va query qoidalari | DB'ga murojaat |
+| `*.controller.js` | `matchedData(req)` ni service'ga beradi, status kod va javob | DB, try/catch |
+| `*.service.js` | biznes qoidalari, DB, integratsiyalar | `req`/`res` ni bilmaydi |
+| `*.model.js` | sxema, indekslar, `toJSON` transform | mantiq |
+
+Modullar bir-birining **service**'ini chaqira oladi, masalan `categories` o'chirishdan oldin
+`products.service.countByCategory()` ni chaqiradi. Boshqa modulning model'iga to'g'ridan
+murojaat qilinmaydi.
+
+## So'rov qanday o'tadi
+
+Express 5 `async` handler'dagi xatoni o'zi `next(err)` ga beradi, shuning uchun controller'larda
+`try/catch` kerak emas.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant FE as Vue SPA
+  participant RT as images.routes
+  participant MW as requireAuth · upload · validate
+  participant C as image.controller
+  participant S as image.service
+  participant SG as integrations/storage
+  participant DB as MongoDB
+  participant EH as errorHandler
+
+  FE->>RT: POST /api/images (multipart)
+  RT->>MW: token · fayl (≤5 MB, image/*) · maydonlar
+  MW-->>RT: req.user, req.file
+  RT->>C: create
+  C->>S: create(req.file)
+  S->>SG: upload(buffer, name)
+  SG-->>S: fileId
+  S->>DB: Image.create({ fileId })
+  alt DB yozuvi yiqilsa
+    S->>SG: remove(fileId)  (kompensatsiya)
+  end
+  S-->>C: image
+  C-->>FE: 201 { _id, fileId, url, createdAt }
+  Note over MW,EH: Istalgan joyda throw → errorHandler → { message, details? }
+```
+
+Fayl diskka yozilmaydi: `multer.memoryStorage()` → `InputFile.fromBuffer()`.
+`url` DB'da saqlanmaydi, `toJSON` da `fileId` dan hisoblanadi. Endpoint yoki bucket
+o'zgarsa, eski yozuvlar singan havolaga aylanmaydi.
+
+## API
+
+REST nomlash, ko'plikdagi resurslar, bitta javob shakli.
+
+| Metod | Yo'l | Himoya | Javob |
+|---|---|---|---|
+| POST | `/api/auth/login` | rate-limit | `200 { user, accessToken }` + refresh cookie |
+| POST | `/api/auth/refresh` | cookie | `200 { user, accessToken }` + yangi cookie |
+| POST | `/api/auth/logout` | cookie | `204` |
+| GET | `/api/auth/me` | auth | `200 user` |
+| POST | `/api/auth/forgot-password` | rate-limit | `204` (email bor-yo'qligini oshkor qilmaydi) |
+| POST | `/api/auth/reset-password` | bir martalik token | `204` |
+| GET | `/api/products?page&limit&category&q` | — | `200 { items, total, page, limit }` |
+| GET | `/api/products/:id` | — | `200 product` |
+| POST | `/api/products` | auth | `201 product` |
+| PATCH | `/api/products/:id` | auth | `200 product` |
+| DELETE | `/api/products/:id` | auth | `204` |
+| GET | `/api/categories` | — | `200 [category]` |
+| POST · PATCH · DELETE | `/api/categories[/:id]` | auth | `201` · `200` · `204`, mahsulotlari bo'lsa `409` |
+| GET | `/api/images?page&limit` | — | `200 { items, total, page, limit }` |
+| POST | `/api/images` | auth | `201 image` |
+| DELETE | `/api/images/:id` | auth | `204`, mahsulotda ishlatilayotgan bo'lsa `409` |
+| GET | `/api/stats` | auth | `200 { products, categories, images }`, har biri `{ total, last24h, last3d }` |
+
+Qoidalar:
+
+- **Muvaffaqiyatli javob** — resursning o'zi. `{ message, data }` o'rami yo'q.
+- **Xato** — har doim `{ message, details? }`. Kodlar: `400` validatsiya, `401` token,
+  `404` topilmadi, `409` ziddiyat (unique, bog'langan ma'lumot), `429` rate-limit.
+  `500` da faqat umumiy xabar qaytadi, tafsilot logga yoziladi.
+- **Mongoose xatolari** markazda tarjima qilinadi: `CastError` → `400`, duplicate key
+  `11000` → `409`, `ValidationError` → `400`.
+- **Statistika** bitta endpoint'da, `Promise.all` bilan parallel hisoblanadi.
+
+## Autentifikatsiya
+
+```mermaid
+sequenceDiagram
+  participant FE as Vue SPA
+  participant A as /api/auth
+  participant DB as sessions
+
+  FE->>A: POST /login
+  A->>DB: session yaratish { user, tokenHash, expiresAt }
+  A-->>FE: accessToken (body) + refresh cookie (httpOnly, path=/api/auth)
+
+  FE->>A: POST /refresh (cookie)
+  A->>DB: tokenHash bo'yicha topish
+  alt topildi va muddati o'tmagan
+    A->>DB: eski session o'chiriladi, yangisi yoziladi (rotation)
+    A-->>FE: yangi accessToken + yangi cookie
+  else topilmadi (qayta ishlatilgan yoki o'g'irlangan)
+    A->>DB: shu foydalanuvchining hamma session'lari o'chiriladi
+    A-->>FE: 401
+  end
+
+  FE->>A: POST /logout (cookie)
+  A->>DB: faqat shu session o'chiriladi
+  A-->>FE: 204 + cookie tozalanadi
+```
+
+| Qaror | Sababi |
+|---|---|
+| Public register yo'q. Foydalanuvchini `scripts/create-user.js` yoki keyinchalik `/api/users` yaratadi | Admin panelga begona kirmasin. Email tasdiqlash ham kerak bo'lmay qoladi. |
+| Hamma kirgan foydalanuvchi teng huquqli, `role` maydoni hozircha yo'q | Register yopilgach, kirganlarning hammasi ishonchli. Ikkinchi turdagi foydalanuvchi paydo bo'lganda `role` + `requireRole()` qo'shiladi. |
+| Access token: JWT, 15 daqiqa, frontend xotirasida | — |
+| Refresh token: tasodifiy 32 bayt, JWT emas. DB'da faqat sha256 hash'i saqlanadi | DB sizib chiqsa ham token'lar ishlamaydi. |
+| `sessions` kolleksiyasi, TTL indeks `expiresAt` | Bir necha qurilmadan kirish mumkin, eskirganlarni Mongo o'zi tozalaydi. |
+| Refresh rotation va qayta ishlatishni aniqlash | O'g'irlangan refresh token bir marta ishlatilsa, hamma session'lar yopiladi. |
+| Parol tiklash: tasodifiy token, hash + `expiresAt` (15 daq), bir martalik | Access token bilan aralashmaydi. Ishlatilgach o'chadi. |
+| Parol validatsiyada o'zgartirilmaydi (`.escape()` yo'q), bcrypt cost 12 | — |
+| `user.password` sxemada `select: false` | Parol hash'i tasodifan ham javobga tushmaydi. |
+| Login va forgot-password'da rate-limit | Parol tanlash (brute-force) va xat bilan spam qilishga qarshi. |
+
+## Ma'lumotlar modeli
+
+```mermaid
+erDiagram
+  USER ||--o{ SESSION : "kirishlar"
+  USER ||--o{ PRODUCT : "createdBy"
+  CATEGORY ||--o{ PRODUCT : "category"
+  IMAGE ||--o{ PRODUCT : "image"
+
+  USER {
+    string name
+    string email "unique, lowercase"
+    string password "bcrypt, select:false"
+    string resetTokenHash "select:false"
+    date resetTokenExpires
+  }
+  SESSION {
+    ObjectId user "index"
+    string tokenHash "unique"
+    date expiresAt "TTL index"
+    string userAgent
+  }
+  PRODUCT {
+    ObjectId category "index"
+    ObjectId image
+    ObjectId createdBy
+    string title
+    string description
+    number price "min 0"
+    string size
+    number stock "min 0"
+    bool isActive
+    number discountPercent "0..100"
+    date discountStart
+    date discountEnd
+  }
+  CATEGORY {
+    string name "unique"
+  }
+  IMAGE {
+    string fileId "unique"
+    ObjectId uploadedBy
+  }
+```
+
+O'zgarishlar:
+
+- **`Product.pictureUrl` (matn) → `Product.image` (ref).** Ishlatilayotgan rasmni o'chirib
+  bo'lmaydi (`409`), mahsulot javobida `image.url` populate bilan keladi.
+- **`discountedPrice` saqlanmaydi.** U `price`, `discountPercent` va sanalardan hisoblanadigan
+  virtual maydon bo'ladi. Saqlangan qiymat eskirib qolardi.
+- **`author` → `createdBy`.** Endi bu ruxsat emas, faqat audit maydoni. Mahsulotni
+  tahrirlash huquqi hamma kirgan foydalanuvchida bor.
+- **Kategoriya nomi unikalligi** — `unique` indeks. Kodda `findOne` bilan tekshirish
+  kerak emas, ikki parallel so'rov ham dublikat yarata olmaydi.
+- **Barcha modellar** `timestamps` va `toJSON` transform bilan: `__v`, maxfiy maydonlar olib
+  tashlanadi, `url` kabi hisoblangan maydonlar qo'shiladi.
+
+## Konfiguratsiya
+
+```js
+// src/config/env.js (g'oya)
+const required = ["DB_URL", "CLIENT_URL", "JWT_ACCESS_SECRET", "APPWRITE_ENDPOINT",
+  "APPWRITE_PROJECT_ID", "APPWRITE_BUCKET_ID", "APPWRITE_API_KEY"];
+const missing = required.filter((k) => !process.env[k]);
+if (missing.length) throw new Error(`.env da yo'q: ${missing.join(", ")}`);
+
+export default Object.freeze({
+  port: Number(process.env.PORT) || 8080,
+  isProd: process.env.NODE_ENV === "production",
+  dbUrl: process.env.DB_URL,
+  // ...
+});
+```
+
+- **`.env` ni yuklash.** `dotenv` o'rniga Node'ning o'z `--env-file` flagi:
+  `"dev": "node --watch --env-file=.env src/server.js"`. Shu bilan `dotenv` va `nodemon`
+  paketlari kerak bo'lmay qoladi.
+- **`process.env` ga murojaat** faqat `env.js` da. Boshqa fayllar `config` ni import qiladi.
+- **SMTP ixtiyoriy.** Sozlanmagan bo'lsa, `mailer` xatni konsolga yozadi (dev uchun).
+
+## Bog'liqliklar
+
+| Olib tashlanadi | Sababi |
+|---|---|
+| `appwrite`, `axios`, `form-data` | `node-appwrite` hammasini qiladi |
+| `dotenv`, `nodemon` | Node 20: `--env-file`, `--watch` |
+| `express-fileupload`, `uploadthing`, `uuid`, `rimraf`, `stream` | ishlatilmaydi |
+
+| Qo'shiladi | Sababi |
+|---|---|
+| `node-appwrite` | server SDK, `InputFile.fromBuffer` |
+| `express-rate-limit` | auth endpointlarini himoyalash |
+
+| Yangilanadi | |
+|---|---|
+| `express` 4 → 5 | async xatolar, `try/catch` yo'qoladi |
+
+Qoladi: `mongoose`, `express-validator`, `multer`, `jsonwebtoken`, `bcrypt`, `cookie-parser`,
+`cors`, `nodemailer`.
+
+## Test
+
+Yangi paket qo'shilmaydi: Node'ning o'z `node:test` moduli, `fetch` va alohida test DB
+(`DB_URL=.../admin-panel-test`). `app.js` `listen` qilmagani uchun test uni `app.listen(0)`
+bilan tasodifiy portda ko'taradi.
+
+Hamma narsani emas, singanda zarar katta bo'ladigan joylarni test qilamiz:
+
+- login → refresh → logout, qayta ishlatilgan refresh → `401`;
+- himoyalangan endpoint token'siz → `401`;
+- validator ortiqcha maydonni (`createdBy`) o'tkazmaydi;
+- ishlatilayotgan kategoriya yoki rasmni o'chirish → `409`.
+
+## Ataylab qo'shilmaydigan narsalar
+
+| Qo'shilmaydi | Nega | Qachon qo'shiladi |
+|---|---|---|
+| TypeScript | 5 ta kichik modul uchun build zanjiri ortiqcha | jamoa kattalashsa yoki modullar 10+ bo'lsa |
+| Repository qatlami | Mongoose model'ining o'zi repository | DB almashtirilsa |
+| DI konteyner | ES modullar va singleton yetarli | hech qachon, ehtimol |
+| DTO class'lari | `toJSON` transform va `select: false` shu ishni qiladi | — |
+| Rollar | register yopiq, hamma kirgan teng | ikkinchi turdagi foydalanuvchi paydo bo'lganda |
+| Logger kutubxonasi | `console.error` yetarli | prod'da log yig'ish tizimi ulanganda (`pino`) |
+
+## O'tish rejasi
+
+Har bir bosqich alohida chiqadi va ishlaydigan holatda qoladi.
+
+| # | Bosqich | Frontend'ga ta'siri |
+|---|---|---|
+| 0 ✅ | **Shoshilinch tuzatishlar, eski kodda (2026-12-09):** `GET /auth/get-user` olib tashlandi (frontend ishlatmasdi), `product.edit` endi `author` ni o'zgartirmaydi, `POST /auth/register` yopildi, uning o'rniga `npm run create-user` skripti | register rejimi login sahifasidan olib tashlandi |
+| 1 | **Skelet:** `src/`, `config/env.js`, `app.js`/`server.js`, Express 5, yangi `errorHandler`, o'lik kod va paketlarni tozalash | yo'q |
+| 2 | **`categories` va `stats`** — eng sodda modullar, yangi qolip shularda sinaladi | API yo'llari va javob shakli |
+| 3 | **`images`:** `node-appwrite`, diskka yozmaslik, `url` ni hisoblash | yuklash, ro'yxat |
+| 4 | **`products`:** `image` ref'iga migratsiya skripti (`pictureUrl` → `Image._id`), validatorlar | forma, ro'yxat |
+| 5 | **`auth`:** sessions, rotation, reset token, rate-limit, `create-user` skriptini yangi modulga ko'chirish, `/activation` ni olib tashlash | login/refresh/logout |
+| 6 | **Testlar** va `.env.example` yangilanadi | — |
+
+2–5-bosqichlar bitta repo ichida bo'lgani uchun frontend shu commit'ning o'zida moslashtiriladi.
+Eski va yangi API'ni yonma-yon saqlash shart emas.
+
+## Qabul qilingan qarorlar
+
+2026-12-09 da tasdiqlandi.
+
+1. **Register yopiq.** Foydalanuvchini `npm run create-user` qo'shadi. Kelajakda register
+   qaytsa, u bilan birga `role` va email tasdiqlash ham qaytadi.
+2. **Vercel'ga deploy qilinmaydi.** `vercel.json` 1-bosqichda olib tashlanadi.
+3. **Mahsulotni yaratuvchisidan boshqa odam ham tahrirlay oladi, hamma teng.**
+   `author.middleware` 4-bosqichda olib tashlanadi. 0-bosqichda u hali turibdi.
+
+---
+
+## Hozirgi muammolar va yechimlar
+
+Hozirgi kod klassik qatlamli tuzilishda (`controllers/`, `services/`, `models/`, `routes/`),
+qatlamlar esa ko'p joyda buzilgan.
+
+| Hozirgi muammo | Yangi arxitekturada |
+|---|---|
+| `GET /auth/get-user` hamma foydalanuvchini parol hash'i bilan qaytaradi | endpoint yo'q, `password` `select: false` |
+| Register ochiq, rollar yo'q: har kim admin | public register yo'q, `create-user` skripti |
+| Aktivatsiya xati yuborilmaydi, `isActivated` tekshirilmaydi, `/activation/:id` xom id oladi | register yo'q, demak aktivatsiya ham kerak emas |
+| Parol tiklash token'i = access token, bir martalik emas | alohida tasodifiy token: hash, 15 daq, bir martalik |
+| Bitta foydalanuvchiga bitta refresh token (ikkinchi qurilma birinchisini chiqaradi) | `sessions`, rotation, TTL |
+| Kategoriya va rasmda ruxsat tekshiruvi yo'q, mahsulotda bor | hamma yozish amali `requireAuth` ortida, qoida bir xil |
+| Product/category body to'g'ridan DB'ga (`author` ni almashtirish mumkin) | validator + `matchedData`, oq ro'yxat |
+| 500 da `err.message` mijozga ketadi | umumiy xabar, tafsilot logda |
+| Parolga `.escape()` qo'llanadi | olib tashlanadi (migratsiya: eski parollar `escape` qilib tekshiriladi va qayta hash'lanadi) |
+| Multer'da limit yo'q | `upload.js`: 5 MB, `image/*` |
+| Statistika 3 controller'da takrorlanadi, modelga to'g'ridan murojaat | `stats` moduli, bitta endpoint, `Promise.all` |
+| `author.middleware` modelga to'g'ridan murojaat qiladi | olib tashlanadi |
+| Controller'lar javob va xatoni o'zi yozadi, har joyda `try/catch` | Express 5 + markaziy `errorHandler` |
+| `file.service`: brauzer SDK + axios aralash, diskka vaqtinchalik fayl | `integrations/storage.js`, `node-appwrite`, buffer'dan |
+| `dotenv.config()` 6 joyda, env tekshirilmaydi, Appwrite import paytida crash beradi | `config/env.js`, start'da aniq xabar bilan tekshiruv |
+| `/get`, `/create`, `/edit` va `/update` aralash, birlik va ko'plik aralash | REST, ko'plik |
+| Javob shakli har xil, yaratishda `200` | resursning o'zi, `201`/`204` |
+| `pictureUrl` matni: rasm o'chirilsa havola sinadi. Kategoriya o'chirilsa mahsulotlar osilib qoladi | ref + `409` |
+| `if (!find())` hech qachon ishlamaydi, `catch (e) { throw e }` | yo'qoladi |
+| `limit` ga chegara yo'q | `pagination.js`, `limit ≤ 100` |
+| 5 ta ishlatilmaydigan paket, `module/appwrite.js`, `author.dto.js`, `*.js~`, `public/` | 1-bosqichda tozalanadi |
+| Test yo'q | `node:test`, eng xavfli oqimlar |
