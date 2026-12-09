@@ -1,0 +1,170 @@
+/*
+ * Theme variants on top of tokens.css (light + orange + md is the Figma default).
+ * ThemeCustomizer writes only non-default values as data-* attributes on <html>:
+ *   data-theme="dark" · data-accent="<preset>" · data-radius="none|sm|lg" · data-font-size="sm|lg"
+ * `:root[...]` (0,2,0) wins over the plain `:root` (0,1,0) in tokens.css regardless of order.
+ */
+
+/* ---------- Radius & font size ---------- */
+:root[data-radius='none'] { --radius-scale: 0; }
+:root[data-radius='sm'] { --radius-scale: 0.5; }
+:root[data-radius='lg'] { --radius-scale: 1.5; }
+
+:root[data-font-size='sm'] { --font-scale: 0.92; }
+:root[data-font-size='lg'] { --font-scale: 1.08; }
+
+/* ---------- Accent presets ----------
+ * Each preset is a hand-picked palette (Tailwind 50/100/200/600/700/800 steps for light,
+ * deep tints of the 600 step on the dark surface + a light 300 step for text in dark).
+ * Button text stays white: every 600 step keeps ≥ 3:1 with white, like the Figma orange.
+ * Orange in light mode is the Figma default and lives in tokens.css.
+ */
+:root[data-accent] {
+  --color-bg-selected: var(--color-accent-soft);
+  --color-border-focus: var(--color-accent-default);
+  --color-chart-1: var(--color-accent-default);
+}
+
+:root[data-accent='blue'] {
+  --color-accent-default: var(--accent-preset-blue);
+  --color-accent-hover: #1d4ed8;
+  --color-accent-soft: #eff6ff;
+  --color-accent-soft-strong: #dbeafe;
+  --color-accent-border: #bfdbfe;
+  --color-accent-text: #1e40af;
+  --shadow-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
+:root[data-accent='violet'] {
+  --color-accent-default: var(--accent-preset-violet);
+  --color-accent-hover: #6d28d9;
+  --color-accent-soft: #f5f3ff;
+  --color-accent-soft-strong: #ede9fe;
+  --color-accent-border: #ddd6fe;
+  --color-accent-text: #5b21b6;
+  --shadow-focus-ring: 0 0 0 3px rgba(124, 58, 237, 0.22);
+}
+
+:root[data-accent='emerald'] {
+  --color-accent-default: var(--accent-preset-emerald);
+  --color-accent-hover: #047857;
+  --color-accent-soft: #ecfdf5;
+  --color-accent-soft-strong: #d1fae5;
+  --color-accent-border: #a7f3d0;
+  --color-accent-text: #065f46;
+  --shadow-focus-ring: 0 0 0 3px rgba(5, 150, 105, 0.22);
+}
+
+:root[data-accent='rose'] {
+  --color-accent-default: var(--accent-preset-rose);
+  --color-accent-hover: #be123c;
+  --color-accent-soft: #fff1f2;
+  --color-accent-soft-strong: #ffe4e6;
+  --color-accent-border: #fecdd3;
+  --color-accent-text: #9f1239;
+  --shadow-focus-ring: 0 0 0 3px rgba(225, 29, 72, 0.22);
+}
+
+:root[data-accent='cyan'] {
+  --color-accent-default: var(--accent-preset-cyan);
+  --color-accent-hover: #0e7490;
+  --color-accent-soft: #ecfeff;
+  --color-accent-soft-strong: #cffafe;
+  --color-accent-border: #a5f3fc;
+  --color-accent-text: #155e75;
+  --shadow-focus-ring: 0 0 0 3px rgba(8, 145, 178, 0.22);
+}
+
+/* Dark surface tints. `:root[data-theme][data-accent]` (0,3,0) beats the light palettes above. */
+:root[data-theme='dark'] {
+  --color-accent-soft: #3a271c;
+  --color-accent-soft-strong: #4b2d1c;
+  --color-accent-border: #7c401c;
+  --color-accent-text: #ff9a5c;
+  --color-bg-selected: var(--color-accent-soft);
+}
+
+:root[data-theme='dark'][data-accent='blue'] {
+  --color-accent-soft: #1d2639;
+  --color-accent-soft-strong: #1e2c4a;
+  --color-accent-border: #203c79;
+  --color-accent-text: #93c5fd;
+}
+
+:root[data-theme='dark'][data-accent='violet'] {
+  --color-accent-soft: #292039;
+  --color-accent-soft-strong: #31234a;
+  --color-accent-border: #472a7a;
+  --color-accent-text: #c4b5fd;
+}
+
+:root[data-theme='dark'][data-accent='emerald'] {
+  --color-accent-soft: #192d27;
+  --color-accent-soft-strong: #17372d;
+  --color-accent-border: #12533f;
+  --color-accent-text: #6ee7b7;
+}
+
+:root[data-theme='dark'][data-accent='rose'] {
+  --color-accent-soft: #381c22;
+  --color-accent-soft-strong: #471c26;
+  --color-accent-border: #751c30;
+  --color-accent-text: #fda4af;
+}
+
+:root[data-theme='dark'][data-accent='cyan'] {
+  --color-accent-soft: #192c31;
+  --color-accent-soft-strong: #18363d;
+  --color-accent-border: #135160;
+  --color-accent-text: #67e8f9;
+}
+
+/* ---------- Dark ---------- */
+/* The sidebar already sits on the dark app frame, so its tokens stay unchanged. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg-surface: #1c1c1c;
+  --color-bg-subtle: #222222;
+  --color-bg-muted: #262626;
+  --color-bg-table-head: #212121;
+  --color-bg-track: #2c2c2c;
+  --color-bg-inverse: #303030;
+  --color-bg-inverse-hover: #3a3a3a;
+  --color-bg-hover: #262626;
+  --color-bg-disabled: #242424;
+  --color-bg-overlay: rgba(0, 0, 0, 0.6);
+  --color-scrollbar-thumb: rgba(163, 163, 163, 0.22);
+  --color-scrollbar-thumb-hover: rgba(163, 163, 163, 0.4);
+  --color-scrollbar-thumb-active: rgba(163, 163, 163, 0.55);
+
+  --color-border-default: #2e2e2e;
+  --color-border-control: #363636;
+  --color-border-hover: #474747;
+  --color-border-row: #282828;
+
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #bdbdbd;
+  --color-text-muted: #8f8f8f;
+  --color-text-placeholder: #6b6b6b;
+  --color-text-disabled: #5c5c5c;
+
+  --color-status-success-soft: #15291d;
+  --color-status-success-text: #5cc98a;
+  --color-status-danger-soft: #361c1d;
+  --color-status-danger-track: #5c2a2c;
+  --color-status-danger-text: #f08a8d;
+  --color-status-warning-soft: #352814;
+  --color-status-warning-text: #f5b544;
+  --color-status-info-soft: #172235;
+  --color-status-info-text: #7aa7f7;
+  --color-status-neutral-soft: #2a2a2a;
+  --color-status-neutral-text: #bdbdbd;
+
+  --color-chart-2: #e5e5e5;
+  --color-chart-9: #404040;
+
+  --shadow-toast: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+  --shadow-popover: 0 12px 32px -4px rgba(0, 0, 0, 0.45), 0 4px 12px 0 rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 24px 64px -8px rgba(0, 0, 0, 0.6);
+}

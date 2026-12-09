@@ -1,0 +1,462 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./themes.css";
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+    overflow: hidden;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-app);
+  }
+
+  /* Global thin, modern scrollbar across all scrollable containers */
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-full);
+    background-color: var(--color-scrollbar-thumb);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-scrollbar-thumb-hover);
+  }
+
+  *::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-scrollbar-thumb-active);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-scrollbar-thumb) transparent;
+    }
+  }
+}
+
+@keyframes sidebar-flyout-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Plain class instead of a Tailwind `@theme` token: no unknown at-rule for the editor's CSS linter. */
+.animate-sidebar-flyout {
+  animation: sidebar-flyout-enter 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sidebar-flyout {
+    animation: none;
+  }
+}
+
+/*
+ * Open/close motion for native <dialog> (Modal.tsx): CSS only, no JS timers.
+ * `@starting-style` animates the entry; `display`/`overlay` with `allow-discrete` keep the
+ * dialog in the top layer until the exit transition ends. Browsers without support just snap.
+ * Each `data-animation` sets the hidden pose (--modal-from) and timings; `data-placement`
+ * picks the edge for `slide`.
+ */
+.ui-modal {
+  opacity: var(--modal-from-opacity, 0);
+  transform: var(--modal-from, none);
+  transition:
+    opacity var(--modal-close-ms, 150ms) ease-in,
+    transform var(--modal-close-ms, 150ms) ease-in,
+    overlay var(--modal-close-ms, 150ms) allow-discrete,
+    display var(--modal-close-ms, 150ms) allow-discrete;
+}
+
+.ui-modal[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--modal-open-ms, 220ms);
+  transition-timing-function: var(--modal-ease, cubic-bezier(0.25, 0.8, 0.5, 1));
+}
+
+.ui-modal::backdrop {
+  opacity: 0;
+  transition:
+    opacity 150ms ease-in,
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+
+.ui-modal[open]::backdrop {
+  opacity: 1;
+  transition-duration: 220ms;
+}
+
+@starting-style {
+  .ui-modal[open] {
+    opacity: var(--modal-from-opacity, 0);
+    transform: var(--modal-from, none);
+  }
+
+  .ui-modal[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.ui-modal[data-animation='scale'] {
+  --modal-from: scale(0.95);
+}
+
+.ui-modal[data-animation='slide-up'] {
+  --modal-from: translateY(24px);
+}
+
+.ui-modal[data-animation='scale-slide'] {
+  --modal-from: translateY(8px) scale(0.96);
+}
+
+.ui-modal[data-animation='zoom'] {
+  --modal-from: scale(0.2);
+  --modal-open-ms: 280ms;
+  --modal-close-ms: 200ms;
+}
+
+.ui-modal[data-animation='spring'] {
+  --modal-from: translateY(16px) scale(0.9);
+  --modal-open-ms: 450ms;
+  --modal-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Edge slides stay opaque: the panel itself travels in from off-screen. */
+.ui-modal[data-animation='slide'] {
+  --modal-from: translateY(100dvh);
+  --modal-from-opacity: 1;
+  --modal-open-ms: 260ms;
+  --modal-close-ms: 200ms;
+}
+
+.ui-modal[data-animation='slide'][data-placement='right'] {
+  --modal-from: translateX(100%);
+}
+
+.ui-modal[data-animation='slide'][data-placement='left'] {
+  --modal-from: translateX(-100%);
+}
+
+.ui-modal[data-animation='slide'][data-placement='top'] {
+  --modal-from: translateY(-100dvh);
+}
+
+.ui-modal[data-animation='slide'][data-placement='bottom'] {
+  --modal-from: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-modal,
+  .ui-modal::backdrop {
+    transition: none !important;
+  }
+}
+
+/*
+ * Tooltip (Tooltip.tsx): a manual popover, same CSS-only pattern as .ui-modal. JS sets
+ * `data-side` (after flipping) and `--tt-arrow` (arrow offset along the edge, px).
+ */
+.ui-tooltip {
+  opacity: 0;
+  translate: var(--tt-from, 0);
+  scale: var(--tt-scale, 1);
+  transition:
+    opacity 100ms ease-in,
+    translate 100ms ease-in,
+    scale 100ms ease-in,
+    overlay 100ms allow-discrete,
+    display 100ms allow-discrete;
+}
+
+.ui-tooltip:popover-open {
+  opacity: 1;
+  translate: 0;
+  scale: 1;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.25, 0.8, 0.5, 1);
+}
+
+@starting-style {
+  .ui-tooltip:popover-open {
+    opacity: 0;
+    translate: var(--tt-from, 0);
+    scale: var(--tt-scale, 1);
+  }
+}
+
+.ui-tooltip[data-side='top'] { transform-origin: var(--tt-arrow, 50%) 100%; }
+.ui-tooltip[data-side='bottom'] { transform-origin: var(--tt-arrow, 50%) 0; }
+.ui-tooltip[data-side='left'] { transform-origin: 100% var(--tt-arrow, 50%); }
+.ui-tooltip[data-side='right'] { transform-origin: 0 var(--tt-arrow, 50%); }
+
+.ui-tooltip[data-animation='scale'] { --tt-scale: 0.9; }
+.ui-tooltip[data-animation='slide'][data-side='top'] { --tt-from: 0 4px; }
+.ui-tooltip[data-animation='slide'][data-side='bottom'] { --tt-from: 0 -4px; }
+.ui-tooltip[data-animation='slide'][data-side='left'] { --tt-from: 4px 0; }
+.ui-tooltip[data-animation='slide'][data-side='right'] { --tt-from: -4px 0; }
+
+.ui-tooltip[data-animation='none'] {
+  transition: none;
+}
+
+/*
+ * Arrow: a 12×6 triangle (clip-path) pointing down, turned for the other sides. 12px along the
+ * edge fits between the 6px rounded corners of a one-line bubble. It overlaps the bubble by 1px;
+ * the light variant draws its border as a second triangle (::before) 1px below the fill (::after).
+ * z-index -1 keeps it under the bubble's text.
+ */
+.ui-tooltip-arrow {
+  position: absolute;
+  z-index: -1;
+  width: 12px;
+  height: 6px;
+}
+
+.ui-tooltip-arrow::before,
+.ui-tooltip-arrow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.ui-tooltip-arrow::before {
+  background: var(--tt-border, transparent);
+}
+
+.ui-tooltip-arrow::after {
+  top: -1px;
+  bottom: 1px;
+  background: var(--tt-bg);
+}
+
+.ui-tooltip[data-variant='dark'] {
+  --tt-bg: var(--color-bg-inverse);
+}
+
+.ui-tooltip[data-variant='light'] {
+  --tt-bg: var(--color-bg-surface);
+  --tt-border: var(--color-border-default);
+}
+
+.ui-tooltip[data-side='top'] .ui-tooltip-arrow {
+  top: calc(100% - 1px);
+  left: calc(var(--tt-arrow) - 6px);
+}
+
+.ui-tooltip[data-side='bottom'] .ui-tooltip-arrow {
+  top: -5px;
+  left: calc(var(--tt-arrow) - 6px);
+  rotate: 180deg;
+}
+
+.ui-tooltip[data-side='left'] .ui-tooltip-arrow {
+  left: calc(100% - 4px);
+  top: calc(var(--tt-arrow) - 3px);
+  rotate: -90deg;
+}
+
+.ui-tooltip[data-side='right'] .ui-tooltip-arrow {
+  left: -8px;
+  top: calc(var(--tt-arrow) - 3px);
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-tooltip {
+    transition: none !important;
+  }
+}
+
+/* Toast auto-dismiss timer (Toast.tsx): its `animationend` dismisses, `animation-play-state` pauses on hover. */
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes icon-spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-icon-spin-in {
+  animation: icon-spin-in 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-icon-spin-in {
+    animation: none;
+  }
+}
+
+@keyframes button-ripple {
+  from {
+    transform: scale(0);
+    opacity: 0.32;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Typography utilities matching Figma Foundations */
+.text-heading-page {
+  font-size: calc(28px * var(--font-scale));
+  line-height: calc(36px * var(--font-scale));
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.text-heading-panel {
+  font-size: calc(18px * var(--font-scale));
+  line-height: calc(24px * var(--font-scale));
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.text-heading-card {
+  font-size: calc(17px * var(--font-scale));
+  line-height: calc(24px * var(--font-scale));
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.text-heading-kpi {
+  font-size: calc(30px * var(--font-scale));
+  line-height: calc(38px * var(--font-scale));
+  font-weight: 600;
+  letter-spacing: -0.8px;
+}
+
+.text-body {
+  font-size: calc(14px * var(--font-scale));
+  line-height: calc(20px * var(--font-scale));
+  font-weight: 400;
+}
+
+.text-body-medium {
+  font-size: calc(14px * var(--font-scale));
+  line-height: calc(20px * var(--font-scale));
+  font-weight: 500;
+}
+
+.text-body-semibold {
+  font-size: calc(14px * var(--font-scale));
+  line-height: calc(20px * var(--font-scale));
+  font-weight: 600;
+}
+
+.text-body-sm {
+  font-size: calc(13px * var(--font-scale));
+  line-height: calc(18px * var(--font-scale));
+  font-weight: 400;
+}
+
+.text-body-sm-medium {
+  font-size: calc(13px * var(--font-scale));
+  line-height: calc(18px * var(--font-scale));
+  font-weight: 500;
+}
+
+.text-body-sm-semibold {
+  font-size: calc(13px * var(--font-scale));
+  line-height: calc(18px * var(--font-scale));
+  font-weight: 600;
+}
+
+.text-caption {
+  font-size: calc(12px * var(--font-scale));
+  line-height: calc(16px * var(--font-scale));
+  font-weight: 400;
+}
+
+.text-caption-medium {
+  font-size: calc(12px * var(--font-scale));
+  line-height: calc(16px * var(--font-scale));
+  font-weight: 500;
+}
+
+.text-overline {
+  font-size: calc(11px * var(--font-scale));
+  line-height: calc(16px * var(--font-scale));
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* Native modal <dialog> (see Dialog.tsx): keep the page behind it from scrolling. */
+body:has(dialog:modal) {
+  overflow: hidden;
+}
+
+/* ButtonGroup (Button.tsx): joins Buttons into one control. Children may be Buttons or the
+   Tooltip spans wrapping them, so position comes from the direct child and shape from `.ui-btn`. */
+.ui-btn-group {
+  isolation: isolate;
+}
+
+.ui-btn-group > * + * {
+  margin-inline-start: -1px;
+}
+
+.ui-btn-group > .ui-btn:not(:first-child),
+.ui-btn-group > :not(:first-child) .ui-btn {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.ui-btn-group > .ui-btn:not(:last-child),
+.ui-btn-group > :not(:last-child) .ui-btn {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* Filled variants have no border: draw a divider in their own text colour. */
+.ui-btn-group > .ui-btn:not(:first-child):not([data-variant='secondary']),
+.ui-btn-group > :not(:first-child) .ui-btn:not([data-variant='secondary']) {
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.ui-btn-group .ui-btn:is(:hover, :focus-visible) {
+  position: relative;
+  z-index: 1;
+}

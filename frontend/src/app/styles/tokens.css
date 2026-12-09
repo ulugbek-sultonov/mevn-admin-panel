@@ -1,0 +1,132 @@
+:root {
+  /* Backgrounds */
+  --color-bg-app: #141414;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f7f7f7;
+  --color-bg-muted: #f3f3f3;
+  --color-bg-table-head: #fafafa;
+  --color-bg-track: #f0f0f0;
+  --color-bg-inverse: #171717;
+  --color-bg-inverse-hover: #2e2e2e;
+  --color-bg-sidebar-hover: #232323;
+  --color-bg-sidebar-active: #2e2e2e;
+  --color-bg-hover: #f7f7f7;
+  --color-bg-disabled: #f3f3f3;
+  --color-bg-selected: #fff1e5;
+  --color-bg-overlay: rgba(0, 0, 0, 0.45);
+  --color-scrollbar-thumb: rgba(115, 115, 115, 0.28);
+  --color-scrollbar-thumb-hover: rgba(115, 115, 115, 0.50);
+  --color-scrollbar-thumb-active: rgba(82, 82, 82, 0.68);
+
+  /* Borders */
+  --color-border-default: #e8e8e8;
+  --color-border-control: #e5e5e5;
+  --color-border-hover: #d4d4d4;
+  --color-border-focus: #f26b1d;
+  --color-border-danger: #e5484d;
+  --color-border-row: #f0f0f0;
+  --color-border-sidebar: #2a2a2a;
+  --color-border-sidebar-strong: #3d3d3d;
+
+  /* Text */
+  --color-text-primary: #171717;
+  --color-text-secondary: #525252;
+  --color-text-muted: #737373;
+  --color-text-placeholder: #a3a3a3;
+  --color-text-disabled: #a3a3a3;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #a3a3a3;
+  --color-text-on-dark-subtle: #737373;
+  --color-text-on-accent: #ffffff;
+
+  /* Accent (Primary) */
+  --color-accent-default: #f26b1d;
+  --color-accent-hover: #d95a12;
+  --color-accent-soft: #fff1e5;
+  --color-accent-soft-strong: #fde7d8;
+  --color-accent-border: #fbd9bd;
+  --color-accent-text: #a8480c;
+
+  /* Status */
+  --color-status-success: #1f9d55;
+  --color-status-success-soft: #e8f5ec;
+  --color-status-success-border: #1f9d55;
+  --color-status-success-text: #17683a;
+
+  --color-status-danger: #e5484d;
+  --color-status-danger-hover: #c93c40;
+  --color-status-danger-soft: #fdecea;
+  --color-status-danger-track: #f3c1bc;
+  --color-status-danger-text: #a32218;
+
+  --color-status-warning: #f5b544;
+  --color-status-warning-soft: #fff1e5;
+  --color-status-warning-border: #f5b544;
+  --color-status-warning-text: #a8480c;
+
+  --color-status-info-soft: #eaf1fe;
+  --color-status-info-border: #3b82f6;
+  --color-status-info-text: #1e4fb8;
+
+  --color-status-neutral-soft: #f0f0f0;
+  --color-status-neutral-text: #525252;
+
+  /* Charts */
+  --color-chart-1: #f26b1d;
+  --color-chart-2: #171717;
+  --color-chart-3: #8b5cf6;
+  --color-chart-4: #f5b544;
+  --color-chart-5: #3b82f6;
+  --color-chart-6: #14a38b;
+  --color-chart-7: #e5484d;
+  --color-chart-8: #a3a3a3;
+  --color-chart-9: #d4d4d4;
+
+  /* Spacing */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+
+  /* Radii */
+  --radius-xs: calc(4px * var(--radius-scale));
+  --radius-sm: calc(6px * var(--radius-scale));
+  --radius-md: calc(8px * var(--radius-scale));
+  --radius-lg: calc(10px * var(--radius-scale));
+  --radius-xl: calc(12px * var(--radius-scale));
+  --radius-2xl: calc(16px * var(--radius-scale));
+  --radius-3xl: calc(20px * var(--radius-scale));
+  --radius-full: 999px;
+
+  /* Theme knobs (ThemeCustomizer sets data-* attributes on <html>, see themes.css) */
+  --font-scale: 1;
+  --radius-scale: 1;
+
+  /* Accent presets (swatches + data-accent values) */
+  --accent-preset-orange: #f26b1d;
+  --accent-preset-blue: #2563eb;
+  --accent-preset-violet: #7c3aed;
+  --accent-preset-emerald: #059669;
+  --accent-preset-rose: #e11d48;
+  --accent-preset-cyan: #0891b2;
+
+  /* Shadows & Focus Rings */
+  --shadow-focus-ring: 0 0 0 3px rgba(242, 107, 29, 0.22);
+  --shadow-focus-ring-danger: 0 0 0 3px rgba(229, 72, 77, 0.20);
+  --shadow-toast: 0 8px 24px -4px rgba(23, 23, 23, 0.10);
+  --shadow-popover: 0 12px 32px -4px rgba(23, 23, 23, 0.06), 0 4px 12px 0 rgba(23, 23, 23, 0.08);
+  --shadow-modal: 0 24px 64px -8px rgba(23, 23, 23, 0.12);
+  --shadow-flyout: 0 12px 32px 0 rgba(0, 0, 0, 0.35);
+  --shadow-pressed: inset 0 2px 5px rgba(0, 0, 0, 0.16);
+  --shadow-pressed-soft: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-pressed-strong: inset 0 3px 6px rgba(0, 0, 0, 0.32), inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-pressed-dark: inset 0 3px 7px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
