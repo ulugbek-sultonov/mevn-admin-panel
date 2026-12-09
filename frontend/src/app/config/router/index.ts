@@ -1,15 +1,15 @@
 import { createRouter, createWebHistory } from "vue-router";
 import i18n from "@/app/config/i18n";
 import { useAuth } from "@/app/config/store/auth";
+import type { Permission } from "@/models/basic";
 import { AuthRoutes } from "@/views/auth/Routes";
 import MainRoutes from "./MainRoutes";
 
 declare module "vue-router" {
   interface RouteMeta {
-    /** Opens without a session (login, password recovery, 404). */
     public?: boolean;
-    /** i18n key of the page title. */
     title?: string;
+    permission?: Permission;
   }
 }
 
@@ -26,7 +26,8 @@ router.beforeEach(async (to) => {
   const auth = useAuth();
   await auth.restore();
   if (to.meta.public) return to.name === "Auth" && auth.isAuth ? "/" : true;
-  return auth.isAuth || { name: "Auth", query: { redirect: to.fullPath } };
+  if (!auth.isAuth) return { name: "Auth", query: { redirect: to.fullPath } };
+  return !to.meta.permission || auth.can(to.meta.permission) || "/";
 });
 
 router.afterEach((to) => {

@@ -7,18 +7,20 @@ import { useToast } from "@/composables/useToast";
 import { errorMessage, fieldErrors } from "@/services/api.service";
 import { formatDate } from "@/utils/format";
 import type { ICategory } from "@/models/catalog";
+import { useAuth } from "@/app/config/store/auth";
 import { useCategories } from "./store";
 
 const { t } = useI18n();
 const store = useCategories();
 const { confirm } = useConfirm();
 const toast = useToast();
+const canWrite = useAuth().can("categories.write");
 
 // computed: labels follow the language switcher
 const columns = computed<AppTableColumn<ICategory>[]>(() => [
   { key: "name", label: t("categories.name") },
   { key: "createdAt", label: t("common.createdAt"), width: "200px", format: (value) => formatDate(value as string) },
-  { key: "actions", label: t("common.actions"), width: "104px", align: "right" },
+  ...(canWrite ? [{ key: "actions", label: t("common.actions"), width: "104px", align: "right" as const }] : []),
 ]);
 
 // --- Create / edit dialog ---
@@ -68,7 +70,7 @@ onMounted(store.load);
   <div class="flex flex-col gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-heading-page text-(--color-text-primary)">{{ $t("menu.categories") }}</h1>
-      <AppButton leading-icon="plus" @click="openDialog(null)">{{ $t("categories.add") }}</AppButton>
+      <AppButton v-if="canWrite" leading-icon="plus" @click="openDialog(null)">{{ $t("categories.add") }}</AppButton>
     </div>
 
     <AppTable :columns :rows="store.items" row-key="_id" :loading="store.loading" :error="store.error" @retry="store.load">

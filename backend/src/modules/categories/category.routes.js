@@ -1,14 +1,15 @@
 import {Router} from "express";
-import requireAuth from "../../common/middlewares/auth.js";
+import requireAuth, {requirePermission} from "../../common/middlewares/auth.js";
 import {validate} from "../../common/middlewares/validate.js";
 import {categoryBody} from "./category.validators.js";
 import controller from "./category.controller.js";
 
 const router = Router();
+const canWrite = requirePermission("categories.write");
 
-router.get("/", controller.list);
-router.post("/", requireAuth, categoryBody, validate, controller.create);
-router.patch("/:id", requireAuth, categoryBody, validate, controller.update);
-router.delete("/:id", requireAuth, controller.remove);
+router.get("/", requireAuth, controller.list);
+router.post("/", canWrite, categoryBody, validate, controller.create);
+router.patch("/:id", canWrite, categoryBody, validate, controller.update);
+router.delete("/:id", canWrite, controller.remove);
 
 export default router;

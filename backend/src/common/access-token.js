@@ -1,19 +1,16 @@
 import jwt from "jsonwebtoken";
 import config from "../config/env.js";
 
-// Short-lived JWT sent in the Authorization header. Refresh tokens are not JWTs
-// (see modules/auth/session.model.js).
 const TTL = "15m";
 
-export function signAccessToken(userId) {
-  return jwt.sign({id: String(userId)}, config.jwt.accessSecret, {expiresIn: TTL});
+export function signAccessToken(user) {
+  return jwt.sign({id: String(user._id), role: user.role}, config.jwt.accessSecret, {expiresIn: TTL});
 }
 
-/** Returns { id } for a valid token, otherwise null. */
 export function verifyAccessToken(token) {
   try {
-    const {id} = jwt.verify(token, config.jwt.accessSecret);
-    return id ? {id} : null;
+    const {id, role} = jwt.verify(token, config.jwt.accessSecret);
+    return id ? {id, role} : null;
   } catch {
     return null;
   }

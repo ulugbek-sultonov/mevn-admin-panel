@@ -6,15 +6,10 @@ import Image from "../images/image.model.js";
 import Product from "../products/product.model.js";
 import {DEMO_CATEGORIES, DEMO_PRODUCTS} from "./demo.data.js";
 
-// ponytail: the demo wipes and rebuilds the whole catalogue, so it talks to the models
-// directly instead of going through each module's service one record at a time.
 
 export const demoEnabled = () => Boolean(config.demo.email && config.demo.password);
 
-/**
- * Replaces all products, categories and images with the sample catalogue and resets the
- * demo account's password (which also signs visitors out). Only for a demo database.
- */
+
 export async function resetDemo() {
   if (!demoEnabled()) throw new Error("DEMO_EMAIL and DEMO_PASSWORD are not set");
 
@@ -27,6 +22,8 @@ export async function resetDemo() {
     email: config.demo.email.toLowerCase(),
     userName: "Demo",
     password: config.demo.password,
+    // Visitors can edit products and images; categories show what a missing permission looks like.
+    role: "editor",
   });
 
   const categories = await Category.insertMany(DEMO_CATEGORIES.map((name) => ({name})));

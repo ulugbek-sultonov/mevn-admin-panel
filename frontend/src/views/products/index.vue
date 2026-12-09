@@ -17,20 +17,22 @@ import { useToast } from "@/composables/useToast";
 import { errorMessage } from "@/services/api.service";
 import { formatNumber } from "@/utils/format";
 import type { IProduct } from "@/models/catalog";
+import { useAuth } from "@/app/config/store/auth";
 import { useProducts } from "./store";
 
 const { t } = useI18n();
 const store = useProducts();
 const { confirm } = useConfirm();
 const toast = useToast();
+const canWrite = useAuth().can("products.write");
 
 const columns = computed<AppTableColumn<IProduct>[]>(() => [
   { key: "image", label: "", width: "64px" },
   {
     key: "title",
     label: t("products.fields.title"),
-    type: "link",
-    to: (row) => ({ name: "ProductEdit", params: { id: row._id } }),
+    // A viewer has no edit page to open, so the title stays plain text.
+    ...(canWrite ? { type: "link" as const, to: (row: IProduct) => ({ name: "ProductEdit", params: { id: row._id } }) } : {}),
     secondary: (row) => row.size,
   },
   { key: "category", label: t("products.fields.category"), value: (row) => row.category?.name ?? "—" },
@@ -50,7 +52,7 @@ const columns = computed<AppTableColumn<IProduct>[]>(() => [
     format: (value) => t(value ? "products.active" : "products.inactive"),
     tone: (row) => (row.isActive ? "success" : "neutral"),
   },
-  { key: "actions", label: t("common.actions"), width: "104px", align: "right" },
+  ...(canWrite ? [{ key: "actions", label: t("common.actions"), width: "104px", align: "right" as const }] : []),
 ]);
 
 const categoryOptions = computed(() => store.categories.map((c) => ({ value: c._id, label: c.name })));
@@ -101,7 +103,7 @@ onMounted(() => {
   <div class="flex flex-col gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-heading-page text-(--color-text-primary)">{{ $t("menu.products") }}</h1>
-      <AppButton leading-icon="plus" @click="$router.push({ name: 'ProductCreate' })">{{ $t("products.add") }}</AppButton>
+      <AppButton v-if="canWrite" leading-icon="plus" @click="$router.push({ name: 'ProductCreate' })">{{ $t("products.add") }}</AppButton>
     </div>
 
     <div class="flex flex-wrap gap-3">

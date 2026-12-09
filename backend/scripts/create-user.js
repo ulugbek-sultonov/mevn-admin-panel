@@ -1,6 +1,3 @@
-// Creates a panel user, or sets a new password (and signs out every device) if the
-// email already exists. Public registration is closed, so this is how users are added.
-// Usage: npm run create-user -- <email> <name>   (the password is asked for)
 import readline from "node:readline/promises";
 import {Writable} from "node:stream";
 import mongoose from "mongoose";
@@ -8,10 +5,11 @@ import {matchedData, validationResult} from "express-validator";
 import config from "../src/config/env.js";
 import {newUser} from "../src/modules/auth/auth.validators.js";
 import authService from "../src/modules/auth/auth.service.js";
+import {ROLES} from "../src/common/permissions.js";
 
-const [email, userName] = process.argv.slice(2);
-if (!email || !userName) {
-  console.error("Usage: npm run create-user -- <email> <name>");
+const [email, userName, role] = process.argv.slice(2);
+if (!email || !userName || (role && !ROLES.includes(role))) {
+  console.error(`Usage: npm run create-user -- <email> <name> [${ROLES.join("|")}]`);
   process.exit(1);
 }
 
@@ -28,8 +26,8 @@ if (!errors.isEmpty()) {
 
 await mongoose.connect(config.dbUrl);
 try {
-  const {user, created} = await authService.upsertUser(matchedData(req));
-  console.log(`${created ? "User created" : "Password updated, all sessions closed"}: ${user.email}`);
+  const {user, created} = await authService.upsertUser({...matchedData(req), role});
+  console.log(`${created ? "User created" : "Password updated, all sessions closed"}: ${user.email} (${user.role})`);
 } finally {
   await mongoose.disconnect();
 }

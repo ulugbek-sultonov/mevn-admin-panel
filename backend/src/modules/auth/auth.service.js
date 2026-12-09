@@ -19,9 +19,6 @@ const BCRYPT_COST = 12;
 const randomToken = () => crypto.randomBytes(32).toString("base64url");
 const sha256 = (text) => crypto.createHash("sha256").update(text).digest("hex");
 
-// ponytail: until phase 5 passwords went through express-validator's trim() + escape()
-// before hashing. Such a hash is accepted once and replaced. Drop when every user has
-// signed in (or been reset) after 2026-12.
 const legacyEscape = (text) =>
   text
     .trim()
@@ -112,12 +109,13 @@ class AuthService {
     await Session.deleteMany({user: user._id});
   }
 
-  /** Used by scripts/create-user.js: creates the user or replaces the password. */
-  async upsertUser({email, userName, password}) {
+  /** Used by scripts/create-user.js: creates the user or replaces the password (and the role, if given). */
+  async upsertUser({email, userName, password, role}) {
     let user = await User.findOne({email});
     const created = !user;
     user ??= new User({email});
     user.userName = userName;
+    if (role) user.role = role;
     user.password = await bcrypt.hash(password, BCRYPT_COST);
     await user.save();
     if (!created) await Session.deleteMany({user: user._id});
@@ -132,7 +130,7 @@ class AuthService {
       userAgent: userAgent?.slice(0, 300),
       expiresAt: new Date(Date.now() + REFRESH_TTL),
     });
-    return {user, accessToken: signAccessToken(user._id), refreshToken};
+    return {user, accessToken: signAccessToken(user), refreshToken};
   }
 }
 

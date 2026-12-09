@@ -1,10 +1,6 @@
-// End-to-end checks for the flows where a bug costs the most: auth, sessions and
-// data integrity. Runs the real app against a separate database that is dropped
-// before and after: `npm test`. Needs the same .env as the app.
 import {after, before, describe, test} from "node:test";
 import assert from "node:assert/strict";
 
-// Point the app at <db>-test before config/env.js reads DB_URL.
 const dbUrl = new URL(process.env.TEST_DB_URL ?? process.env.DB_URL);
 if (!dbUrl.pathname.endsWith("-test")) dbUrl.pathname = `${dbUrl.pathname.replace(/\/$/, "") || "/app"}-test`;
 process.env.DB_URL = dbUrl.toString();
@@ -34,7 +30,7 @@ before(async () => {
   await dropTestDb();
   // Unique and TTL indexes must exist before the tests rely on them.
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
-  ({user: {_id: userId}} = await authService.upsertUser({email: EMAIL, userName: "Tester", password: PASSWORD}));
+  ({user: {_id: userId}} = await authService.upsertUser({email: EMAIL, userName: "Tester", password: PASSWORD, role: "admin"}));
   server = app.listen(0);
   base = `http://127.0.0.1:${server.address().port}/api`;
 });
@@ -63,6 +59,9 @@ describe("auth", () => {
     for (const [method, path] of [
       ["GET", "/stats"],
       ["GET", "/auth/me"],
+      ["GET", "/products"],
+      ["GET", "/categories"],
+      ["GET", "/images"],
       ["POST", "/categories"],
       ["POST", "/products"],
       ["PATCH", "/products/000000000000000000000000"],
@@ -86,7 +85,13 @@ describe("auth", () => {
     assert.ok(signedIn.cookie);
 
     const me = await call("GET", "/auth/me", {token: signedIn.body.accessToken});
-    assert.deepEqual(me.body, {id: String(userId), userName: "Tester", email: EMAIL});
+    assert.deepEqual(me.body, {
+      id: String(userId),
+      userName: "Tester",
+      email: EMAIL,
+      role: "admin",
+      permissions: ["products.write", "categories.write", "images.write"],
+    });
 
     const refreshed = await call("POST", "/auth/refresh", {cookie: signedIn.cookie});
     assert.equal(refreshed.status, 200);
@@ -168,5 +173,36 @@ describe("data integrity", () => {
     });
     assert.equal(reversed.status, 400);
     assert.equal(reversed.body.details.errors[0].path, "discountEnd");
+  });
+});
+
+describe("permissions", () => {
+  const loginAs = async (role) => {
+    const email = `${role}@example.com`;
+    await authService.upsertUser({email, userName: role, password: PASSWORD, role});
+    return (await call("POST", "/auth/login", {body: {email, password: PASSWORD}})).body;
+  };
+
+  test("each role gets exactly the writes it is granted", async () => {
+    const editor = await loginAs("editor");
+    assert.equal(editor.user.role, "editor");
+    assert.deepEqual(editor.user.permissions, ["products.write", "images.write"]);
+    assert.equal((await call("GET", "/categories", {token: editor.accessToken})).status, 200);
+    assert.equal((await call("POST", "/categories", {token: editor.accessToken, body: {name: "Taqiq"}})).status, 403);
+    // Passes the permission check and fails validation: the role may write products.
+    assert.equal((await call("POST", "/products", {token: editor.accessToken, body: {}})).status, 400);
+
+    const viewer = await loginAs("viewer");
+    assert.equal((await call("GET", "/products", {token: viewer.accessToken})).status, 200);
+    assert.equal((await call("POST", "/products", {token: viewer.accessToken, body: {}})).status, 403);
+    assert.equal((await call("DELETE", "/images/000000000000000000000000", {token: viewer.accessToken})).status, 403);
+  });
+
+  test("a user saved before roles existed is a viewer", async () => {
+    const {user} = await authService.upsertUser({email: "old@example.com", userName: "Old", password: PASSWORD});
+    await mongoose.connection.db.collection("users").updateOne({_id: user._id}, {$unset: {role: ""}});
+    const {body} = await call("POST", "/auth/login", {body: {email: "old@example.com", password: PASSWORD}});
+    assert.equal(body.user.role, "viewer");
+    assert.equal((await call("POST", "/categories", {token: body.accessToken, body: {name: "Eski"}})).status, 403);
   });
 });

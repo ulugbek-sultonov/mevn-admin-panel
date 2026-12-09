@@ -3,7 +3,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "@/app/config/store/auth";
 import { useConfirm } from "@/composables/useConfirm";
-import { AppIconButton, AppTooltip } from "@/components/ui";
+import { AppBadge, AppIconButton, AppTooltip } from "@/components/ui";
 import AppThemeToggle from "@/components/widgets/AppThemeToggle.vue";
 import AppLanguageSwitcher from "@/components/widgets/AppLanguageSwitcher.vue";
 
@@ -32,6 +32,10 @@ async function logout() {
     </div>
 
     <div class="flex items-center gap-2.5">
+      <span v-if="auth.user" class="hidden items-center gap-2 text-body-sm text-(--color-text-muted) sm:flex">
+        {{ auth.user.userName }}
+        <AppBadge tone="info">{{ $t(`roles.${auth.user.role}`) }}</AppBadge>
+      </span>
       <AppThemeToggle />
       <AppLanguageSwitcher />
       <AppTooltip :content="$t('auth.logout')" placement="bottom">

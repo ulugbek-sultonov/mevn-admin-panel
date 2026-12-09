@@ -25,6 +25,9 @@ top of an Express 5 + MongoDB API, deployed to Vercel as a single project.
 - **Images:** upload to Appwrite (5 MB, images only); an image or category that is still
   used by a product can't be deleted.
 - **Dashboard:** totals plus items created in the last 24 hours and 3 days.
+- **Roles and permissions:** admin, editor and viewer. Every write route checks a
+  permission code (`products.write`, `categories.write`, `images.write`); the UI hides what
+  the role can't do. The demo account is an editor, so categories are read-only there.
 - **Own UI kit:** 27 components (table, dialog, select, toast, tooltip…) built on
   design tokens; light/dark theme with accent, radius and font-size presets.
 - **Three languages:** Uzbek, Russian, English.
@@ -74,7 +77,7 @@ Needs Node.js 22 and MongoDB (local or Atlas).
 cd backend
 cp .env.example .env              # fill in DB_URL, JWT secret, Appwrite keys
 npm install
-npm run create-user -- you@example.com "Your Name"   # asks for a password
+npm run create-user -- you@example.com "Your Name" admin   # asks for a password
 npm run dev
 
 # UI on :5173

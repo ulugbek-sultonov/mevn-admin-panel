@@ -115,6 +115,7 @@ export default {
     selectedOfMax: "Tanlandi: {count} / {max}",
     reset: "Tozalash",
   },
+  roles: { admin: "Administrator", editor: "Muharrir", viewer: "Kuzatuvchi" },
   dialog: { confirm: "Tasdiqlash", cancel: "Bekor qilish", ok: "OK" },
   toast: { region: "Bildirishnomalar" },
   table: {

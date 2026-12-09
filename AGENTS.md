@@ -12,7 +12,7 @@ Each app has its own `package.json`, `node_modules` and `.env` (see `.env.exampl
 - `cd backend && npm run dev` — API on :8080
 - `cd frontend && npm run dev` — UI on :5173 (`VITE_API_URL=http://localhost:8080`)
 - `cd backend && npm test` — API tests against a separate `<db>-test` database
-- `cd backend && npm run create-user -- <email> <name>` — add a user or reset their password (public register is closed)
+- `cd backend && npm run create-user -- <email> <name> [admin|editor|viewer]` — add a user, reset their password or change their role (public register is closed; a new user without a role is a viewer)
 
 Backend architecture, migration phases and the Vercel deploy: [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
 

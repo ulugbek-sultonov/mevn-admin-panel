@@ -117,6 +117,7 @@ export default {
     selectedOfMax: "Выбрано: {count} из {max}",
     reset: "Сбросить",
   },
+  roles: { admin: "Администратор", editor: "Редактор", viewer: "Наблюдатель" },
   dialog: { confirm: "Подтвердить", cancel: "Отмена", ok: "ОК" },
   toast: { region: "Уведомления" },
   table: {

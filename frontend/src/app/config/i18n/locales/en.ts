@@ -117,6 +117,7 @@ export default {
     selectedOfMax: "Selected: {count} of {max}",
     reset: "Clear",
   },
+  roles: { admin: "Admin", editor: "Editor", viewer: "Viewer" },
   dialog: { confirm: "Confirm", cancel: "Cancel", ok: "OK" },
   toast: { region: "Notifications" },
   table: {

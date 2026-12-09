@@ -2,11 +2,12 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { AuthService } from "@/services/auth.service";
 import { TOKEN_KEY, refreshToken } from "@/services/api.service";
-import type { AuthResponse, IUser } from "@/models/basic";
+import type { AuthResponse, IUser, Permission } from "@/models/basic";
 
 export const useAuth = defineStore("auth", () => {
   const user = ref<IUser | null>(null);
   const isAuth = computed(() => user.value !== null);
+  const can = (permission: Permission) => user.value?.permissions.includes(permission) ?? false;
   /** The session was restored (or found missing) once; the router guard waits for it. */
   let restoring: Promise<void> | null = null;
 
@@ -42,5 +43,5 @@ export const useAuth = defineStore("auth", () => {
     }
   }
 
-  return { user, isAuth, restore, login, logout };
+  return { user, isAuth, can, restore, login, logout };
 });

@@ -61,7 +61,7 @@ backend/
 │  │  ├─ pagination.js       # page/limit'ni o'qish, limit ≤ 100
 │  │  ├─ created-stats.js    # { total, last24h, last3d } istalgan model uchun
 │  │  └─ middlewares/
-│  │     ├─ auth.js          # requireAuth
+│  │     ├─ auth.js          # requireAuth, requirePermission(code)
 │  │     ├─ validate.js      # express-validator natijasi → 400
 │  │     ├─ upload.js        # multer: 5 MB, faqat rasm mimetype
 │  │     ├─ rate-limit.js    # auth endpointlari uchun
@@ -340,7 +340,6 @@ Hamma narsani emas, singanda zarar katta bo'ladigan joylarni test qilamiz (7 ta 
 | Repository qatlami | Mongoose model'ining o'zi repository | DB almashtirilsa |
 | DI konteyner | ES modullar va singleton yetarli | hech qachon, ehtimol |
 | DTO class'lari | `toJSON` transform va `select: false` shu ishni qiladi | — |
-| Rollar | register yopiq, hamma kirgan teng | ikkinchi turdagi foydalanuvchi paydo bo'lganda |
 | Logger kutubxonasi | `console.error` yetarli | prod'da log yig'ish tizimi ulanganda (`pino`) |
 
 ## O'tish rejasi
@@ -417,7 +416,7 @@ qatlamlar esa ko'p joyda buzilgan.
 | Aktivatsiya xati yuborilmaydi, `isActivated` tekshirilmaydi, `/activation/:id` xom id oladi | register yo'q, demak aktivatsiya ham kerak emas |
 | Parol tiklash token'i = access token, bir martalik emas | alohida tasodifiy token: hash, 15 daq, bir martalik |
 | Bitta foydalanuvchiga bitta refresh token (ikkinchi qurilma birinchisini chiqaradi) | `sessions`, rotation, TTL |
-| Kategoriya va rasmda ruxsat tekshiruvi yo'q, mahsulotda bor | hamma yozish amali `requireAuth` ortida, qoida bir xil |
+| Kategoriya va rasmda ruxsat tekshiruvi yo'q, mahsulotda bor | o'qish `requireAuth`, yozish `requirePermission("<resurs>.write")` ortida; rollar `common/permissions.js` da (admin · editor · viewer), rol access token ichida |
 | Product/category body to'g'ridan DB'ga (`author` ni almashtirish mumkin) | validator + `matchedData`, oq ro'yxat |
 | 500 da `err.message` mijozga ketadi | umumiy xabar, tafsilot logda |
 | Parolga `.escape()` qo'llanadi | olib tashlanadi (migratsiya: eski parollar `escape` qilib tekshiriladi va qayta hash'lanadi) |

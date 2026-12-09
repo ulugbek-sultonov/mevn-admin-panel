@@ -7,12 +7,14 @@ import { useToast } from "@/composables/useToast";
 import { errorMessage } from "@/services/api.service";
 import { formatDate } from "@/utils/format";
 import type { IImage } from "@/models/catalog";
+import { useAuth } from "@/app/config/store/auth";
 import { useImages } from "./store";
 
 const { t } = useI18n();
 const store = useImages();
 const { confirm } = useConfirm();
 const toast = useToast();
+const canWrite = useAuth().can("images.write");
 
 const fileInput = useTemplateRef<HTMLInputElement>("file");
 const uploading = ref(false);
@@ -55,7 +57,7 @@ onMounted(store.load);
         <h1 class="text-heading-page text-(--color-text-primary)">{{ $t("menu.images") }}</h1>
         <p class="text-body-sm text-(--color-text-muted)">{{ $t("images.hint") }}</p>
       </div>
-      <AppButton leading-icon="upload" :loading="uploading" @click="fileInput?.click()">{{ $t("images.upload") }}</AppButton>
+      <AppButton v-if="canWrite" leading-icon="upload" :loading="uploading" @click="fileInput?.click()">{{ $t("images.upload") }}</AppButton>
       <input
         ref="file"
         type="file"
@@ -88,7 +90,7 @@ onMounted(store.load);
         </a>
         <div class="flex items-center justify-between gap-2 py-1.5 pr-1.5 pl-3">
           <span class="truncate text-caption text-(--color-text-muted)">{{ formatDate(image.createdAt) }}</span>
-          <AppIconButton icon="trash" :label="$t('common.delete')" :size="34" @click="remove(image)" />
+          <AppIconButton v-if="canWrite" icon="trash" :label="$t('common.delete')" :size="34" @click="remove(image)" />
         </div>
       </li>
     </ul>
