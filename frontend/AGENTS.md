@@ -51,8 +51,11 @@ views/products/
 
 ## 3. Design rules
 
-- Colours, radii, shadows, spacing only through tokens: `bg-(--color-bg-surface)`, `rounded-(--radius-md)`,
+- Colours, radii, shadows, spacing only through tokens: `bg-(--color-bg-surface)`, `rounded-md`,
   `shadow-(--shadow-popover)`, `gap-(--space-8)`. No hex, no raw palette classes (`bg-gray-100`).
+- Radii use the short class (`rounded-xs` … `rounded-3xl`): Tailwind already reads them from `var(--radius-*)`,
+  which `tokens.css` overrides, so `rounded-(--radius-md)` is the same class written longer (the editor flags it).
+  `--radius-full` is not a Tailwind theme key: keep `rounded-(--radius-full)` or use `rounded-full`.
 - Typography through the utilities in `main.css`: `text-heading-page`, `text-body`, `text-caption-medium`…
 - Use `components/ui` before writing markup. Port a missing component from `../../react-ui-kit/src/components`
   keeping its class strings, so the look stays identical.

@@ -129,8 +129,8 @@ onMounted(() => {
       @reset-filters="resetFilters"
     >
       <template #cell-image="{ row }">
-        <img v-if="row.image" :src="row.image.url" alt="" loading="lazy" class="size-10 rounded-(--radius-sm) object-cover" />
-        <span v-else class="flex size-10 items-center justify-center rounded-(--radius-sm) bg-(--color-bg-muted)">
+        <img v-if="row.image" :src="row.image.url" alt="" loading="lazy" class="size-10 rounded-sm object-cover" />
+        <span v-else class="flex size-10 items-center justify-center rounded-sm bg-(--color-bg-muted)">
           <AppIcon name="image" :size="16" class="text-(--color-text-muted)" />
         </span>
       </template>

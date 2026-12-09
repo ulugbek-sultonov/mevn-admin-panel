@@ -32,7 +32,7 @@ onMounted(dashboard.load);
         <div class="flex flex-col gap-2">
           <span class="text-body-sm-medium text-(--color-text-muted)">{{ $t(card.label) }}</span>
           <span v-if="card.stats" class="text-heading-kpi text-(--color-text-primary)">{{ card.stats.total }}</span>
-          <span v-else class="h-8 w-16 animate-pulse rounded-(--radius-sm) bg-(--color-bg-muted)" />
+          <span v-else class="h-8 w-16 animate-pulse rounded-sm bg-(--color-bg-muted)" />
           <div class="flex flex-wrap gap-x-4 gap-y-1 text-caption text-(--color-text-muted)">
             <span>{{ $t("dashboard.last24h", { count: card.stats?.last24h ?? 0 }) }}</span>
             <span>{{ $t("dashboard.last3d", { count: card.stats?.last3d ?? 0 }) }}</span>

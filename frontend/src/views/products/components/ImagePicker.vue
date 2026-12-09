@@ -32,7 +32,7 @@ watch(() => store.imagesPage, () => open.value && store.loadImages());
           type="button"
           :aria-pressed="image._id === selectedId"
           :class="[
-            'block aspect-square w-full cursor-pointer overflow-hidden rounded-(--radius-md) border-2 bg-(--color-bg-muted) outline-none focus-visible:shadow-(--shadow-focus-ring)',
+            'block aspect-square w-full cursor-pointer overflow-hidden rounded-md border-2 bg-(--color-bg-muted) outline-none focus-visible:shadow-(--shadow-focus-ring)',
             image._id === selectedId ? 'border-(--color-border-focus)' : 'border-transparent hover:border-(--color-border-hover)',
           ]"
           @click="pick(image)"
