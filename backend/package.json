@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "create-user": "node scripts/create-user.js"
   },
   "keywords": [
     "NodeJS",

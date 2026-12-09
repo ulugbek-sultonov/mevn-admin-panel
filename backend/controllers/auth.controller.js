@@ -27,17 +27,6 @@ class AuthController {
     });
   }
 
-  async register(req, res, next) {
-    try {
-      const {email, password, userName} = req.body;
-      const data = await AuthService.register(email, password, userName);
-      AuthController.setCookie(res, data.refreshToken);
-      return res.json(data);
-    } catch (error) {
-      next(error);
-    }
-  }
-
   async activation(req, res, next) {
     try {
       const userId = req.params.id;
@@ -76,16 +65,6 @@ class AuthController {
       if (!refreshToken) throw BaseError.UnauthorizedError("Refresh token not found");
       const data = await AuthService.refresh(refreshToken);
       AuthController.setCookie(res, data.refreshToken);
-      return res.json(data);
-    } catch (error) {
-      next(error);
-    }
-  }
-
-
-  async getUser(req, res, next) {
-    try {
-      const data = await AuthService.getUser();
       return res.json(data);
     } catch (error) {
       next(error);

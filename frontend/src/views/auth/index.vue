@@ -7,7 +7,7 @@ import { AuthService } from "@/services/auth.service";
 import { errorMessage } from "@/services/api.service";
 import { AppButton, AppCard, AppFormField, AppInput, AppLogo } from "@/components/ui";
 
-type Mode = "login" | "register" | "forgot";
+type Mode = "login" | "forgot";
 
 const auth = useAuth();
 const route = useRoute();
@@ -15,7 +15,7 @@ const router = useRouter();
 const { t } = useI18n();
 
 const mode = ref<Mode>("login");
-const form = reactive({ userName: "", email: "", password: "" });
+const form = reactive({ email: "", password: "" });
 const loading = ref(false);
 const error = ref("");
 const sent = ref(false);
@@ -37,8 +37,7 @@ async function submit() {
       sent.value = true;
       return;
     }
-    if (mode.value === "login") await auth.login(form.email, form.password);
-    else await auth.register(form.userName, form.email, form.password);
+    await auth.login(form.email, form.password);
     const redirect = route.query.redirect;
     router.replace(typeof redirect === "string" && redirect.startsWith("/") ? redirect : "/");
   } catch (e) {
@@ -63,9 +62,6 @@ async function submit() {
       </p>
 
       <form v-else class="flex flex-col gap-4" @submit.prevent="submit">
-        <AppFormField v-if="mode === 'register'" :label="$t('auth.userName')" required>
-          <AppInput v-model="form.userName" autocomplete="username" required />
-        </AppFormField>
         <AppFormField :label="$t('auth.email')" required>
           <AppInput v-model="form.email" type="email" autocomplete="email" required />
         </AppFormField>
@@ -73,7 +69,7 @@ async function submit() {
           <AppInput
             v-model="form.password"
             type="password"
-            :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
+            autocomplete="current-password"
             minlength="6"
             required
           />
@@ -89,14 +85,8 @@ async function submit() {
         <AppButton type="submit" full-width :loading="loading">{{ $t(`auth.${mode}Submit`) }}</AppButton>
       </form>
 
-      <p class="text-center text-body-sm text-(--color-text-muted)">
-        <template v-if="mode === 'login'">
-          {{ $t("auth.noAccount") }}
-          <button type="button" class="font-medium text-(--color-accent-text) hover:underline" @click="switchMode('register')">
-            {{ $t("auth.registerTitle") }}
-          </button>
-        </template>
-        <button v-else type="button" class="font-medium text-(--color-accent-text) hover:underline" @click="switchMode('login')">
+      <p v-if="mode === 'forgot'" class="text-center text-body-sm text-(--color-text-muted)">
+        <button type="button" class="font-medium text-(--color-accent-text) hover:underline" @click="switchMode('login')">
           {{ $t("auth.backToLogin") }}
         </button>
       </p>

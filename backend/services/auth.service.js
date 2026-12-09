@@ -10,24 +10,6 @@ import BaseError from "../errors/base.error.js";
 
 
 class AuthService {
-  async register(email, password, userName) {
-    const existUser = await UserModel.findOne({email});
-    if (existUser) throw BaseError.BadRequestError(`Ushbu foydalanuvchi allaqachon mavjud`);
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await UserModel.create({
-      email,
-      userName,
-      password: hashedPassword,
-    });
-    const userDto = new UserDto(user);
-
-    const tokens = TokenService.generateToken({...userDto});
-    await TokenService.saveToken(userDto.id, tokens.refreshToken);
-
-    return {user: userDto, ...tokens};
-  }
-
   async activation(userId) {
     const user = await UserModel.findById(userId);
     if (!user) throw BaseError.BadRequestError("Foydalanuvchi topilmadi");
@@ -72,10 +54,6 @@ class AuthService {
     await TokenService.saveToken(userDto.id, tokens.refreshToken);
 
     return {user: userDto, ...tokens};
-  }
-
-  async getUser() {
-    return UserModel.find();
   }
 
   async forgotPassword(email) {

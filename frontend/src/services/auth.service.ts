@@ -5,9 +5,6 @@ export const AuthService = {
   Login(data: { email: string; password: string }) {
     return api.post<AuthResponse>("/auth/login", data);
   },
-  Register(data: { userName: string; email: string; password: string }) {
-    return api.post<AuthResponse>("/auth/register", data);
-  },
   Logout() {
     return api.post("/auth/logout");
   },

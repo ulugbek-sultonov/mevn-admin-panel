@@ -33,10 +33,6 @@ export const useAuth = defineStore("auth", () => {
     apply((await AuthService.Login({ email, password })).data);
   }
 
-  async function register(userName: string, email: string, password: string) {
-    apply((await AuthService.Register({ userName, email, password })).data);
-  }
-
   async function logout() {
     try {
       await AuthService.Logout();
@@ -46,5 +42,5 @@ export const useAuth = defineStore("auth", () => {
     }
   }
 
-  return { user, isAuth, restore, login, register, logout };
+  return { user, isAuth, restore, login, logout };
 });
