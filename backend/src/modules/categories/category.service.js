@@ -13,7 +13,7 @@ class CategoryService {
   }
 
   async update(id, {name}) {
-    const category = await Category.findByIdAndUpdate(id, {name}, {new: true, runValidators: true});
+    const category = await Category.findByIdAndUpdate(id, {name}, {returnDocument: "after", runValidators: true});
     if (!category) throw HttpError.NotFoundError("Kategoriya topilmadi");
     return category;
   }

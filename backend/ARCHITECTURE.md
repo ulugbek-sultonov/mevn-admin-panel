@@ -305,10 +305,10 @@ O'zgarishlar:
 |---|---|
 | ✅ `express` 4 → 5 | async xatolar. Controller'lardagi `try/catch` modullar ko'chirilganda (2–5) olib tashlanadi |
 | ✅ `multer` 1 → 2 | 3-bosqichda: 1.x dagi DoS zaifliklari |
-| `mongoose` 8 → 9, `nodemailer` 6 → 8, `bcrypt` 5 → 6 | `npm audit` dagi qolgan 8 ta zaiflik (3 critical). Major versiya, alohida qadam |
+| ✅ `mongoose` 8 → 9, `nodemailer` 6 → 10, `bcrypt` 5 → 6 | 2026-12-09: `npm audit` → 0 zaiflik. Mongoose 9 Node ≥ 20.19 talab qiladi; `findByIdAndUpdate` da `new: true` o'rniga `returnDocument: "after"`. bcrypt 6 prebuilt, kompilyator kerak emas; bcrypt 5 hash'lari o'zgarishsiz tekshiriladi |
 
 Qoladi: `mongoose`, `express-validator`, `multer`, `jsonwebtoken`, `bcrypt`, `cookie-parser`,
-`cors`, `nodemailer`.
+`cors`, `nodemailer`. Qo'shilgan: `express-rate-limit` (5-bosqich).
 
 ## Test
 
@@ -374,8 +374,6 @@ Eski va yangi API'ni yonma-yon saqlash shart emas.
 
 ## Ochiq qolganlar
 
-- **Paketlarning major yangilanishi:** `mongoose` 9, `nodemailer` 8, `bcrypt` 6. `npm audit` da
-  8 ta zaiflik qolgan, ulardan 3 tasi critical.
 - **Eski parolni qabul qilish yo'li:** `auth.service.js` dagi `legacyEscape`. Hamma foydalanuvchi
   bir marta login qilgach olib tashlanadi. Shu bilan birga `auth.controller.js` dagi eski
   `path=/` cookie'ni tozalash qatori ham ketadi.
