@@ -63,11 +63,12 @@ async function submit() {
 
       <form v-else class="flex flex-col gap-4" @submit.prevent="submit">
         <AppFormField :label="$t('auth.email')" required>
-          <AppInput v-model="form.email" type="email" autocomplete="email" required />
+          <AppInput v-model="form.email" name="email" type="email" autocomplete="username" required />
         </AppFormField>
         <AppFormField v-if="mode !== 'forgot'" :label="$t('auth.password')" required>
           <AppInput
             v-model="form.password"
+            name="password"
             type="password"
             autocomplete="current-password"
             minlength="6"
