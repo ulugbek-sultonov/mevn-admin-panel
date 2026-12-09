@@ -1,5 +1,5 @@
 import productService from "../services/product.service.js";
-import BaseError from "../errors/base.error.js";
+import HttpError from "../src/common/http-error.js";
 import ProductModel from "../models/product.model.js";
 
 class ProductController {
@@ -38,7 +38,7 @@ class ProductController {
 
   async delete(req, res, next) {
     try {
-      if (!req.params.id) throw BaseError.BadRequestError('Id topilmadi!');
+      if (!req.params.id) throw HttpError.BadRequestError('Id topilmadi!');
       const deletedProduct = await productService.delete(req.params.id);
       if (!deletedProduct) {
         return res.status(404).json({message: "Mahsulot topilmadi!"});

@@ -1,6 +1,5 @@
-import BaseError from "../errors/base.error.js";
+import HttpError from "../src/common/http-error.js";
 import productModel from "../models/product.model.js";
-import fileService from "./file.service.js";
 
 class ProductService {
   async getAll() {
@@ -9,7 +8,7 @@ class ProductService {
       .populate("author", "userName")
       .populate("category", "categoryName")
       .sort({createdAt: -1})
-    if (!allProducts) throw BaseError.NotFoundError("Mahsulotlar topilmadi!");
+    if (!allProducts) throw HttpError.NotFoundError("Mahsulotlar topilmadi!");
     return allProducts;
   }
 
@@ -22,19 +21,19 @@ class ProductService {
 
   async delete(id) {
     const existingProduct = await productModel.findById(id);
-    if (!existingProduct) throw BaseError.NotFoundError("Mahsulot topilmadi!");
+    if (!existingProduct) throw HttpError.NotFoundError("Mahsulot topilmadi!");
     return await productModel.findByIdAndDelete(id);
   }
 
   async edit({author, ...product}, id) { // author is set on create only
     const existingProduct = await productModel.findById(id);
-    if (!existingProduct) throw BaseError.NotFoundError("Mahsulot topilmadi");
+    if (!existingProduct) throw HttpError.NotFoundError("Mahsulot topilmadi");
     return await productModel.findByIdAndUpdate(id, product, {new: true});
   }
 
   async getOne(id) {
     const product = await productModel.findById(id).populate("category", "categoryName");
-    if (!product) throw BaseError.BadRequestError("Mahsulot topilmadi");
+    if (!product) throw HttpError.BadRequestError("Mahsulot topilmadi");
     return product;
   }
 }

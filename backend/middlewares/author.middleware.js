@@ -1,4 +1,4 @@
-import BaseError from "../errors/base.error.js";
+import HttpError from "../src/common/http-error.js";
 import productModel from "../models/product.model.js";
 
 export default async function (req, res, next) {
@@ -7,12 +7,12 @@ export default async function (req, res, next) {
     const authorId = req.user.id;
     if (product.author.toString() !== authorId) {
       return next(
-        BaseError.BadRequestError("Faqat muallif o'zgartira olishi mumkin")
+        HttpError.BadRequestError("Faqat muallif o'zgartira olishi mumkin")
       );
     }
     next();
   } catch (error) {
-    return next(BaseError.BadRequestError("Only author can edit this product"));
+    return next(HttpError.BadRequestError("Only author can edit this product"));
   }
 }
 

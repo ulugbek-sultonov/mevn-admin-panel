@@ -1,31 +1,21 @@
-import dotenv from "dotenv";
-
-dotenv.config();
-import {Client, Storage, ID} from "appwrite";
 import fs from "fs";
 import path from "path";
 import FormData from "form-data";
 import axios from "axios";
-import BaseError from "../errors/base.error.js";
-
+import config from "../src/config/env.js";
+import HttpError from "../src/common/http-error.js";
 
 const {
-  APPWRITE_ENDPOINT,
-  APPWRITE_PROJECT_ID,
-  APPWRITE_BUCKET_ID,
-  APPWRITE_API_KEY,
-} = process.env;
+  endpoint: APPWRITE_ENDPOINT,
+  projectId: APPWRITE_PROJECT_ID,
+  bucketId: APPWRITE_BUCKET_ID,
+  apiKey: APPWRITE_API_KEY,
+} = config.appwrite;
 
 class FileService {
-  constructor() {
-    this.client = new Client();
-    this.client.setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID);
-    this.storage = new Storage(this.client);
-  }
-
   async save(file) {
     if (!file || !file.buffer) {
-      throw BaseError.BadRequestError(
+      throw HttpError.BadRequestError(
         "Fayl tanlanmadi yoki noto'g'ri formatda"
       );
     }
@@ -41,7 +31,7 @@ class FileService {
     await fs.promises.writeFile(filePath, file.buffer);
 
     const form = new FormData();
-    form.append("fileId", ID.unique());
+    form.append("fileId", "unique()"); // Appwrite generates the ID
     form.append("file", fs.createReadStream(filePath));
 
     const {data} = await axios.post(
@@ -57,7 +47,7 @@ class FileService {
     );
 
     if (!data.$id) {
-      throw BaseError.BadRequestError(
+      throw HttpError.BadRequestError(
         `Fayl yuklash muvaffaqiyatsiz: ${data.message}`
       );
     }
@@ -84,31 +74,9 @@ class FileService {
 
       return data;
     } catch (error) {
-      throw BaseError.BadRequestError(
+      throw HttpError.BadRequestError(
         "Faylni o'chirishda xatolik: " + error.message
       );
-    }
-  }
-
-  async getFileView(bucketId, fileId) {
-    try {
-      const {href} = this.storage.getFileView(bucketId, fileId);
-      return href;
-    } catch (error) {
-      throw new Error("Faylni ko'rishda xatolik: " + error.message);
-    }
-  }
-
-  async updateFile(fileId, name, permissions) {
-    try {
-      return await this.storage.updateFile(
-        APPWRITE_BUCKET_ID,
-        fileId,
-        name,
-        permissions
-      );
-    } catch (error) {
-      throw new Error("Faylni yangilashda xatolik: " + error.message);
     }
   }
 }

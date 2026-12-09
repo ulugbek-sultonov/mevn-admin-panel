@@ -1,16 +1,14 @@
 // Creates a panel user, or sets a new password if the email already exists.
 // Public registration is closed, so this is the only way to add users.
 // Usage: npm run create-user -- <email> <name>   (the password is asked for)
-import dotenv from "dotenv";
 import readline from "node:readline/promises";
 import {Writable} from "node:stream";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import {validationResult} from "express-validator";
+import config from "../src/config/env.js";
 import UserModel from "../models/user.model.js";
 import {registerValidator, loginValidator} from "../validators/auth.validator.js";
-
-dotenv.config();
 
 const [email, userName] = process.argv.slice(2);
 if (!email || !userName) {
@@ -34,7 +32,7 @@ if (!errors.isEmpty()) {
 const login = {body: {email, password}};
 await Promise.all(loginValidator.map((rule) => rule.run(login)));
 
-await mongoose.connect(process.env.DB_URL);
+await mongoose.connect(config.dbUrl);
 try {
   const existed = await UserModel.exists({email: login.body.email});
   await UserModel.findOneAndUpdate(

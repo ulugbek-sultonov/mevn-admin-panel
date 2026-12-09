@@ -1,14 +1,8 @@
-import dotenv from "dotenv";
-
-dotenv.config();
 import jwt from "jsonwebtoken";
+import config from "../src/config/env.js";
 import TokenModel from "../models/token.model.js";
 
-
-const {
-  JWT_ACCESS_SECRET_KEY: ACCESS_KEY,
-  JWT_REFRESH_SECRET_KEY: REFRESH_KEY,
-} = process.env;
+const {accessSecret: ACCESS_KEY, refreshSecret: REFRESH_KEY} = config.jwt;
 
 class TokenService {
   generateToken(payload) {

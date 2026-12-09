@@ -269,34 +269,29 @@ O'zgarishlar:
 
 ## Konfiguratsiya
 
-```js
-// src/config/env.js (g'oya)
-const required = ["DB_URL", "CLIENT_URL", "JWT_ACCESS_SECRET", "APPWRITE_ENDPOINT",
-  "APPWRITE_PROJECT_ID", "APPWRITE_BUCKET_ID", "APPWRITE_API_KEY"];
-const missing = required.filter((k) => !process.env[k]);
-if (missing.length) throw new Error(`.env da yo'q: ${missing.join(", ")}`);
+1-bosqichda joriy qilingan: [src/config/env.js](src/config/env.js).
 
-export default Object.freeze({
-  port: Number(process.env.PORT) || 8080,
-  isProd: process.env.NODE_ENV === "production",
-  dbUrl: process.env.DB_URL,
-  // ...
-});
-```
-
-- **`.env` ni yuklash.** `dotenv` o'rniga Node'ning o'z `--env-file` flagi:
-  `"dev": "node --watch --env-file=.env src/server.js"`. Shu bilan `dotenv` va `nodemon`
-  paketlari kerak bo'lmay qoladi.
+- **`.env` ni yuklash.** `dotenv` o'rniga Node'ning o'z flaglari ishlatiladi:
+  - `npm run dev` → `node --watch --env-file=.env src/server.js`;
+  - `npm run create-user` → `node --env-file=.env …`;
+  - `npm start` → `node --env-file-if-exists=.env …`. Prod'da `.env` bo'lmasa, o'zgaruvchilar muhitdan olinadi.
+- **Node ≥ 20.20** kerak (`--env-file-if-exists` uchun), u `engines` da yozilgan.
+- **`.env` o'zgarsa, serverni qayta ishga tushirish kerak.** `--watch` faqat import qilingan
+  `.js` fayllarni kuzatadi.
 - **`process.env` ga murojaat** faqat `env.js` da. Boshqa fayllar `config` ni import qiladi.
-- **SMTP ixtiyoriy.** Sozlanmagan bo'lsa, `mailer` xatni konsolga yozadi (dev uchun).
+- **Majburiy o'zgaruvchilar** start'da tekshiriladi. Yetishmasa, server ro'yxat bilan aniq xato
+  beradi va to'xtaydi.
+- **SMTP dev'da ixtiyoriy.** `SMTP_HOST` bo'sh bo'lsa, xat konsolga yoziladi. Prod'da
+  (`NODE_ENV=production`) `SMTP_*` majburiy.
 
 ## Bog'liqliklar
 
 | Olib tashlanadi | Sababi |
 |---|---|
-| `appwrite`, `axios`, `form-data` | `node-appwrite` hammasini qiladi |
-| `dotenv`, `nodemon` | Node 20: `--env-file`, `--watch` |
-| `express-fileupload`, `uploadthing`, `uuid`, `rimraf`, `stream` | ishlatilmaydi |
+| ✅ `appwrite` | 1-bosqichda: yuklash va o'chirish baribir REST orqali edi, `getFileView`/`updateFile` ishlatilmasdi |
+| ✅ `dotenv`, `nodemon` | 1-bosqichda: Node 20: `--env-file`, `--watch` |
+| ✅ `express-fileupload`, `uploadthing`, `uuid`, `rimraf`, `stream` | 1-bosqichda: ishlatilmasdi |
+| `axios`, `form-data` | 3-bosqichda: `node-appwrite` hammasini qiladi |
 
 | Qo'shiladi | Sababi |
 |---|---|
@@ -305,7 +300,8 @@ export default Object.freeze({
 
 | Yangilanadi | |
 |---|---|
-| `express` 4 → 5 | async xatolar, `try/catch` yo'qoladi |
+| ✅ `express` 4 → 5 | async xatolar. Controller'lardagi `try/catch` modullar ko'chirilganda (2–5) olib tashlanadi |
+| `mongoose` 8 → 9, `nodemailer` 6 → 8, `bcrypt` 5 → 6 | `npm audit` dagi qolgan 8 ta zaiflik (3 critical). Major versiya, alohida qadam |
 
 Qoladi: `mongoose`, `express-validator`, `multer`, `jsonwebtoken`, `bcrypt`, `cookie-parser`,
 `cors`, `nodemailer`.
@@ -341,7 +337,7 @@ Har bir bosqich alohida chiqadi va ishlaydigan holatda qoladi.
 | # | Bosqich | Frontend'ga ta'siri |
 |---|---|---|
 | 0 ✅ | **Shoshilinch tuzatishlar, eski kodda (2026-12-09):** `GET /auth/get-user` olib tashlandi (frontend ishlatmasdi), `product.edit` endi `author` ni o'zgartirmaydi, `POST /auth/register` yopildi, uning o'rniga `npm run create-user` skripti | register rejimi login sahifasidan olib tashlandi |
-| 1 | **Skelet:** `src/`, `config/env.js`, `app.js`/`server.js`, Express 5, yangi `errorHandler`, o'lik kod va paketlarni tozalash | yo'q |
+| 1 ✅ | **Skelet (2026-12-09):** `src/app.js` + `src/server.js`, `src/config/env.js`, `src/common/` (`HttpError`, `auth`, `validate`, `notFound` + `errorHandler`), Express 5, o'lik kod, 8 ta paket, `vercel.json` va `README.md` olib tashlandi, `npm audit fix`. Domen papkalari (`routes/`, `controllers/`, `services/`, `models/`, `dtos/`, `validators/`, `middlewares/author`) o'z moduli ko'chirilguncha `backend/` ildizida qoladi | yo'q. Faqat noma'lum yo'l endi HTML emas, JSON `404` qaytaradi; noto'g'ri ID va JSON `500` emas, `400` |
 | 2 | **`categories` va `stats`** — eng sodda modullar, yangi qolip shularda sinaladi | API yo'llari va javob shakli |
 | 3 | **`images`:** `node-appwrite`, diskka yozmaslik, `url` ni hisoblash | yuklash, ro'yxat |
 | 4 | **`products`:** `image` ref'iga migratsiya skripti (`pictureUrl` → `Image._id`), validatorlar | forma, ro'yxat |

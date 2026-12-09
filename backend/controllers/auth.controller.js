@@ -1,27 +1,12 @@
-import dotenv from "dotenv";
-import BaseError from "../errors/base.error.js";
+import HttpError from "../src/common/http-error.js";
+import config from "../src/config/env.js";
 import AuthService from "../services/auth.service.js";
 
-dotenv.config();
-
-const CLIENT_URL = process.env.CLIENT_URL;
-
 class AuthController {
-  // static handleValidationErrors(req, res, next) {
-  //   const errors = validationResult(req);
-  //   if (!errors.isEmpty()) {
-  //     return next(
-  //       BaseError.BadRequestError("Error with validation", {
-  //         errors: errors.array(),
-  //       })
-  //     );
-  //   }
-  // }
-
   static setCookie(res, token) {
     res.cookie("refreshToken", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production', // HTTPS faqat ishlab chiqarish muhitida
+      secure: config.isProd, // HTTPS faqat ishlab chiqarish muhitida
       sameSite: 'Lax', // Lax, bu keng tarqalgan xavfsizlik o'lchovidir
       maxAge: 30 * 24 * 60 * 60 * 1000, // 30 kun
     });
@@ -31,7 +16,7 @@ class AuthController {
     try {
       const userId = req.params.id;
       await AuthService.activation(userId);
-      return res.redirect(CLIENT_URL);
+      return res.redirect(config.clientUrl);
     } catch (error) {
       next(error);
     }
@@ -62,7 +47,7 @@ class AuthController {
   async refresh(req, res, next) {
     try {
       const {refreshToken} = await req.cookies;
-      if (!refreshToken) throw BaseError.UnauthorizedError("Refresh token not found");
+      if (!refreshToken) throw HttpError.UnauthorizedError("Refresh token not found");
       const data = await AuthService.refresh(refreshToken);
       AuthController.setCookie(res, data.refreshToken);
       return res.json(data);

@@ -1,7 +1,7 @@
 import express from "express";
 import multer from "multer";
 import ImageController from "../controllers/image.controller.js";
-import authMiddleware from "../middlewares/auth.middleware.js";
+import authMiddleware from "../src/common/middlewares/auth.js";
 
 const router = express.Router()
 const storage = multer.memoryStorage();

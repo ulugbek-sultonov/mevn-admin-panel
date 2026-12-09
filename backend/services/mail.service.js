@@ -1,32 +1,24 @@
 import nodemailer from "nodemailer";
-import dotenv from "dotenv";
-dotenv.config();
+import config from "../src/config/env.js";
 
-const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD } = process.env;
+const {host, port, user, password} = config.smtp;
 
 class MailService {
   constructor() {
-    this.transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: parseInt(SMTP_PORT, 10),
-      secure: false,
-      auth: { user: SMTP_USER, pass: SMTP_PASSWORD },
-    });
+    // Without SMTP settings (local dev) messages are printed instead of sent.
+    this.transporter = host
+      ? nodemailer.createTransport({host, port, secure: false, auth: {user, pass: password}})
+      : nodemailer.createTransport({jsonTransport: true});
   }
 
   async sendMail(email, subject, html) {
-    await this.transporter.sendMail({
-      from: SMTP_USER,
+    const info = await this.transporter.sendMail({
+      from: user || "admin-panel@localhost",
       to: email,
       subject,
       html,
     });
-  }
-
-  async sendActivationMail(email, activationLink) {
-    const subject = `Activation account link ${activationLink}`;
-    const html = `<div><a href="${activationLink}">Click to activate account</a></div>`;
-    await this.sendMail(email, subject, html);
+    if (!host) console.log("SMTP is not configured, mail not sent:", info.message);
   }
 
   async sendForgotPasswordMail(email, activationLink) {
