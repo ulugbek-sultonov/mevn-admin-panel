@@ -1,20 +1,11 @@
 import HttpError from "../http-error.js";
-import tokenService from "../../../services/token.service.js";
+import {verifyAccessToken} from "../access-token.js";
 
-export default function (req, res, next) {
-  try {
-    const authorizationHeader = req.headers.authorization;
-    if (!authorizationHeader) return next(HttpError.UnauthorizedError());
-
-    const accessToken = authorizationHeader.split(" ")[1];
-    if (!accessToken) return next(HttpError.UnauthorizedError());
-
-    const userData = tokenService.validateAccessToken(accessToken);
-    if (!userData) return next(HttpError.UnauthorizedError());
-
-    req.user = userData;
-    next();
-  } catch (error) {
-    return next(HttpError.UnauthorizedError());
-  }
+// Requires `Authorization: Bearer <access token>` and puts { id } into req.user.
+export default function requireAuth(req, res, next) {
+  const [scheme, token] = req.headers.authorization?.split(" ") ?? [];
+  const user = scheme === "Bearer" && token ? verifyAccessToken(token) : null;
+  if (!user) return next(HttpError.UnauthorizedError());
+  req.user = user;
+  next();
 }

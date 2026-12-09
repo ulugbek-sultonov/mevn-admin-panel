@@ -1,14 +1,13 @@
-// Creates a panel user, or sets a new password if the email already exists.
-// Public registration is closed, so this is the only way to add users.
+// Creates a panel user, or sets a new password (and signs out every device) if the
+// email already exists. Public registration is closed, so this is how users are added.
 // Usage: npm run create-user -- <email> <name>   (the password is asked for)
 import readline from "node:readline/promises";
 import {Writable} from "node:stream";
 import mongoose from "mongoose";
-import bcrypt from "bcrypt";
-import {validationResult} from "express-validator";
+import {matchedData, validationResult} from "express-validator";
 import config from "../src/config/env.js";
-import UserModel from "../models/user.model.js";
-import {registerValidator, loginValidator} from "../validators/auth.validator.js";
+import {newUser} from "../src/modules/auth/auth.validators.js";
+import authService from "../src/modules/auth/auth.service.js";
 
 const [email, userName] = process.argv.slice(2);
 if (!email || !userName) {
@@ -18,33 +17,19 @@ if (!email || !userName) {
 
 const password = await askHidden("Password: ");
 
-// Same rules as the old register endpoint.
-const check = {body: {email, password}};
-await Promise.all(registerValidator.map((rule) => rule.run(check)));
-const errors = validationResult(check);
+// The same rules the API would apply.
+const req = {body: {email, userName, password}};
+await Promise.all(newUser.map((rule) => rule.run(req)));
+const errors = validationResult(req);
 if (!errors.isEmpty()) {
   errors.array().forEach((e) => console.error(`- ${e.msg}`));
   process.exit(1);
 }
 
-// Login sanitizes email and password (normalizeEmail, trim, escape) before
-// comparing, so store them in exactly the form login will look up.
-const login = {body: {email, password}};
-await Promise.all(loginValidator.map((rule) => rule.run(login)));
-
 await mongoose.connect(config.dbUrl);
 try {
-  const existed = await UserModel.exists({email: login.body.email});
-  await UserModel.findOneAndUpdate(
-    {email: login.body.email},
-    {
-      userName,
-      password: await bcrypt.hash(login.body.password, 10),
-      isActivated: true,
-    },
-    {upsert: true}
-  );
-  console.log(`${existed ? "Password updated" : "User created"}: ${login.body.email}`);
+  const {user, created} = await authService.upsertUser(matchedData(req));
+  console.log(`${created ? "User created" : "Password updated, all sessions closed"}: ${user.email}`);
 } finally {
   await mongoose.disconnect();
 }

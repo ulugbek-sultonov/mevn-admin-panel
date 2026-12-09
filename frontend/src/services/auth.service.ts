@@ -11,7 +11,7 @@ export const AuthService = {
   ForgotPassword(email: string) {
     return api.post("/auth/forgot-password", { email });
   },
-  RecoveryAccount(data: { token: string; password: string }) {
-    return api.put("/auth/recovery-account", data);
+  ResetPassword(data: { token: string; password: string }) {
+    return api.post("/auth/reset-password", data);
   },
 };

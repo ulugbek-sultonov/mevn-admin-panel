@@ -21,7 +21,7 @@ let refreshing: Promise<AuthResponse> | null = null;
 /** Rotates the tokens with the refresh cookie; the response also carries the user. */
 export function refreshToken(): Promise<AuthResponse> {
   refreshing ??= axios
-    .get<AuthResponse>(`${api.defaults.baseURL}/auth/refresh`, { withCredentials: true })
+    .post<AuthResponse>(`${api.defaults.baseURL}/auth/refresh`, undefined, { withCredentials: true })
     .then(({ data }) => {
       localStorage.setItem(TOKEN_KEY, data.accessToken);
       return data;

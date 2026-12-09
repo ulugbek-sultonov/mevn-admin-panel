@@ -220,7 +220,7 @@ erDiagram
   IMAGE ||--o{ PRODUCT : "image"
 
   USER {
-    string name
+    string userName
     string email "unique, lowercase"
     string password "bcrypt, select:false"
     string resetTokenHash "select:false"
@@ -343,7 +343,7 @@ Har bir bosqich alohida chiqadi va ishlaydigan holatda qoladi.
 | 2 ✅ | **`categories` va `stats` (2026-12-09):** `src/modules/categories` (model `categoryName` → `name`, unique indeks, validator, `409` mahsuloti bor kategoriyada), `src/modules/stats` (`GET /api/stats`, auth bilan). Eski `/api/category/*` va uchta `/statistics` olib tashlandi. Statistikani har bir modul service'i `createdStats()` orqali beradi | yo'q: frontend'da bu endpointlarni ishlatadigan sahifa hali yo'q |
 | 3 ✅ | **`images` (2026-12-09):** `src/modules/images` + `src/integrations/storage.js` (`node-appwrite`), `common/middlewares/upload.js` (5 MB, rasm turlari, `413`/`415`), `common/pagination.js`. Fayl diskka yozilmaydi; `url` saqlanmaydi, `fileId` dan hisoblanadi; DB yozuvi yiqilsa fayl bucket'dan o'chiriladi. `GET/POST /api/images`, `DELETE /api/images/:id` (`204`; mahsulotda ishlatilsa `409`, hozircha `pictureUrl` matni bo'yicha). `file.service.js`, `image.dto.js`, `axios`, `form-data` olib tashlandi | yo'q: frontend'da rasmlar sahifasi hali yo'q |
 | 4 ✅ | **`products` (2026-12-09):** `src/modules/products`. REST: `GET /api/products?page&limit&category&q`, `GET/PATCH/DELETE /api/products/:id`, `POST /api/products`. `pictureUrl` → `image` (ref), `author` → `createdBy` (faqat audit, `author.middleware` olib tashlandi), `status` → `isActive`, `discount` → `discountPercent`, `discountedPrice` virtual. Validatorlar + `matchedData`; `category` va `image` mavjudligi tekshiriladi; rasm va kategoriya o'chirishdagi `409` endi ref bo'yicha. Migratsiya skripti kerak bo'lmadi: `products` kolleksiyasi bo'sh edi. Validatsiya xatolari endi bir xil `{ path, msg }` shaklida, har maydonga bitta | yo'q: frontend'da mahsulotlar sahifasi hali yo'q |
-| 5 | **`auth`:** sessions, rotation, reset token, rate-limit, `create-user` skriptini yangi modulga ko'chirish, `/activation` ni olib tashlash | login/refresh/logout |
+| 5 ✅ | **`auth` (2026-12-09):** `src/modules/auth` + `common/access-token.js`, `integrations/mailer.js`, `common/middlewares/rate-limit.js`. Refresh token — tasodifiy 32 bayt, DB'da sha256, cookie `path=/api/auth`, javob tanasida yo'q; `sessions` (TTL), rotation va 10 s dan keyingi qayta ishlatishda hamma sessiyalar yopiladi. Parol tiklash: bir martalik token, 15 daq, javob doim `204`; yangi parol hamma sessiyalarni yopadi. Login xatosi bitta xabar bilan `401`. Rate-limit: muvaffaqiyatsiz login 10 / 15 daq, parol tiklash 5 / 15 daq. Parol `trim`/`escape` siz, bcrypt 12; eski (`escape` qilingan) hash'lar birinchi login'da yangilanadi. `normalizeEmail` o'rniga faqat `lowercase`. `JWT_REFRESH_SECRET_KEY`, `/activation`, `/recovery-account`, `isActivated`, `tokens` kolleksiyasi ishlatilmaydi. Ildizdagi eski papkalar butunlay yo'qoldi | `POST /auth/refresh`, `POST /auth/reset-password`, `AuthResponse` dan `refreshToken`, `IUser` dan `isActivated` olib tashlandi. Eski cookie bilan kirganlar bir marta qayta login qiladi |
 | 6 | **Testlar** va `.env.example` yangilanadi | — |
 
 2–5-bosqichlar bitta repo ichida bo'lgani uchun frontend shu commit'ning o'zida moslashtiriladi.

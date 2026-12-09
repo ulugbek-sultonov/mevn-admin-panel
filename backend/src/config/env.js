@@ -4,7 +4,6 @@ const required = [
   "DB_URL",
   "CLIENT_URL",
   "JWT_ACCESS_SECRET_KEY",
-  "JWT_REFRESH_SECRET_KEY",
   "APPWRITE_ENDPOINT",
   "APPWRITE_PROJECT_ID",
   "APPWRITE_BUCKET_ID",
@@ -26,10 +25,7 @@ export default Object.freeze({
   isProd: env.NODE_ENV === "production",
   dbUrl: env.DB_URL,
   clientUrl: env.CLIENT_URL,
-  jwt: Object.freeze({
-    accessSecret: env.JWT_ACCESS_SECRET_KEY,
-    refreshSecret: env.JWT_REFRESH_SECRET_KEY,
-  }),
+  jwt: Object.freeze({accessSecret: env.JWT_ACCESS_SECRET_KEY}),
   appwrite: Object.freeze({
     endpoint: env.APPWRITE_ENDPOINT,
     projectId: env.APPWRITE_PROJECT_ID,

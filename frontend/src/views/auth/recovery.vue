@@ -22,7 +22,7 @@ async function submit() {
   loading.value = true;
   error.value = "";
   try {
-    await AuthService.RecoveryAccount({ token: route.params.token as string, password: form.password });
+    await AuthService.ResetPassword({ token: route.params.token as string, password: form.password });
     router.replace({ name: "Auth" });
   } catch (e) {
     error.value = errorMessage(e);
