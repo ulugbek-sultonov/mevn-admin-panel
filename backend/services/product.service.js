@@ -26,7 +26,7 @@ class ProductService {
     return await productModel.findByIdAndDelete(id);
   }
 
-  async edit(product, id) {
+  async edit({author, ...product}, id) { // author is set on create only
     const existingProduct = await productModel.findById(id);
     if (!existingProduct) throw BaseError.NotFoundError("Mahsulot topilmadi");
     return await productModel.findByIdAndUpdate(id, product, {new: true});
