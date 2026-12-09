@@ -13,7 +13,7 @@ const LABELS: Record<Locale, { label: string; name: string }> = {
   en: { label: "En", name: "English" },
 };
 
-const { container, setItemRef, indicator, transition } = useSlidingIndicator(() => locale.value);
+const { setItemRef, indicator, transition } = useSlidingIndicator("container", () => locale.value);
 </script>
 
 <!-- Segmented language toggle with a gliding active pill (port of react-ui-kit LanguageSwitcher, light variant). -->

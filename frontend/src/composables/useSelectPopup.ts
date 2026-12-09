@@ -1,14 +1,15 @@
-import { computed, ref, toValue, useId, type MaybeRefOrGetter } from "vue";
+import { computed, ref, toValue, useId, useTemplateRef, type MaybeRefOrGetter } from "vue";
 import { useDismissable } from "./useDismissable";
 
 /**
  * Open/close state, outside-click/Escape/Tab dismissal and keyboard opening for select-like fields.
- * Bind `rootRef` to the wrapper (trigger + popup), `comboRef` and `comboboxProps` to the trigger.
+ * Put `ref="rootRef"` on the wrapper (trigger + popup), `ref="comboRef"` and `comboboxProps` on the trigger.
+ * The refs are read with useTemplateRef here, so the component does not declare them.
  */
 export function useSelectPopup(disabled: MaybeRefOrGetter<boolean>) {
   const isOpen = ref(false);
-  const rootRef = ref<HTMLElement | null>(null);
-  const comboRef = ref<HTMLElement | null>(null);
+  const rootRef = useTemplateRef<HTMLElement>("rootRef");
+  const comboRef = useTemplateRef<HTMLElement>("comboRef");
   const listboxId = `${useId()}-listbox`;
   const open = computed(() => isOpen.value && !toValue(disabled));
 
@@ -43,5 +44,5 @@ export function useSelectPopup(disabled: MaybeRefOrGetter<boolean>) {
     };
   });
 
-  return { open, close, rootRef, comboRef, listboxId, comboboxProps };
+  return { open, close, listboxId, comboboxProps };
 }

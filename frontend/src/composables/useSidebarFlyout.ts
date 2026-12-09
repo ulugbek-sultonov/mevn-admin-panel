@@ -6,6 +6,7 @@ import {
   ref,
   toValue,
   useId,
+  useTemplateRef,
   watch,
   type ComponentPublicInstance,
   type MaybeRefOrGetter,
@@ -60,15 +61,16 @@ function measure(el: HTMLElement, container: HTMLElement | null): SlidingIndicat
 
 /**
  * Tracks the active item's position/size inside a `relative` container for a gliding indicator.
- * Bind `container` with `ref="..."` and each item with `:ref="setItemRef(id)"` (setters are cached,
+ * Put `ref="<containerRef>"` on the container and `:ref="setItemRef(id)"` on each item (setters are cached,
  * so Vue does not re-run them every render). `transition` goes into the indicator's inline style:
  * `none` on first paint and under `prefers-reduced-motion`.
  */
 export function useSlidingIndicator(
+  containerRef: string,
   activeId: MaybeRefOrGetter<string | null | undefined>,
   layoutSignature: MaybeRefOrGetter<string> = "",
 ) {
-  const container = ref<HTMLElement | null>(null);
+  const container = useTemplateRef<HTMLElement>(containerRef);
   const items = new Map<string, TemplateRefNode>();
   const setters = new Map<string, (node: TemplateRefNode) => void>();
   const indicator = ref<SlidingIndicatorRect | null>(null);
@@ -109,7 +111,7 @@ export function useSlidingIndicator(
   });
 
   const transition = computed(() => (canAnimate.value && !reduceMotion.value ? SLIDE_TRANSITION : "none"));
-  return { container, setItemRef, indicator, transition };
+  return { setItemRef, indicator, transition };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -122,14 +124,14 @@ const EDGE_GAP = 8;
 /**
  * The collapsed Sidebar's flyout: which section is open, hover-intent timers, Escape and outside
  * click, placement next to its rail item, and handing focus back to that item on close.
- * Bind `asideEl` / `flyoutEl` as template refs and wire the handlers onto the aside, the rail,
+ * Put `ref="asideEl"` / `ref="flyoutEl"` on the aside and the flyout, and wire the handlers onto the aside, the rail,
  * each rail item and the flyout.
  */
 export function useSidebarFlyout(collapsed: MaybeRefOrGetter<boolean>) {
   const openId = ref<string | null>(null);
   const top = ref(0);
-  const asideEl = ref<HTMLElement | null>(null);
-  const flyoutEl = ref<HTMLElement | null>(null);
+  const asideEl = useTemplateRef<HTMLElement>("asideEl");
+  const flyoutEl = useTemplateRef<HTMLElement>("flyoutEl");
   const railEls = new Map<string, TemplateRefNode>();
   const flyoutId = useId();
   let timer: number | undefined;
@@ -218,8 +220,6 @@ export function useSidebarFlyout(collapsed: MaybeRefOrGetter<boolean>) {
     flyoutId,
     /** Flyout `top` in px, relative to the aside. */
     top,
-    asideEl,
-    flyoutEl,
     close,
     /** Rail item click: open, never toggle (hover has usually opened it already). */
     open(id: string) {

@@ -83,8 +83,6 @@ const {
   sectionId: flyoutSectionId,
   flyoutId,
   top: flyoutTop,
-  asideEl,
-  flyoutEl,
   open: openFlyout,
   close: closeFlyout,
   setRailRef,
@@ -97,22 +95,22 @@ const {
 const flyoutSection = computed(() => sections.find((s) => s.id === flyoutSectionId.value) ?? null);
 
 const {
-  container: railEl,
   setItemRef: setRailIndicatorRef,
   indicator: railIndicator,
   transition: railTransition,
 } = useSlidingIndicator(
+  "railEl",
   () => currentSection.value?.id,
   () => sections.map((s) => s.id).join("|"),
 );
 
 // Panel sub-items share one sliding active background, like the rail.
 const {
-  container: navEl,
   setItemRef: setNavItemRef,
   indicator: navIndicator,
   transition: navTransition,
 } = useSlidingIndicator(
+  "navEl",
   currentItemId,
   () => `${currentSection.value?.id}:${currentSection.value?.groups.flatMap((g) => g.items.map((i) => i.id)).join("|")}`,
 );

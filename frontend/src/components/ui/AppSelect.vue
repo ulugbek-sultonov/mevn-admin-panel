@@ -67,7 +67,7 @@ const SKELETON_CLASS = "h-2.5 animate-pulse rounded-[5px] bg-(--color-bg-muted)"
 
 const { t } = useI18n();
 const { control, rootClass, rootStyle } = useFieldAttrs();
-const { open, close, rootRef, comboRef, listboxId, comboboxProps } = useSelectPopup(() => disabled);
+const { open, close, listboxId, comboboxProps } = useSelectPopup(() => disabled);
 const searchRef = useTemplateRef<HTMLInputElement>("search");
 const listRef = useTemplateRef<HTMLDivElement>("list");
 
