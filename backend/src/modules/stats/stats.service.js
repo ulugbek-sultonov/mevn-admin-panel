@@ -1,5 +1,5 @@
 import categoryService from "../categories/category.service.js";
-import productService from "../../../services/product.service.js";
+import productService from "../products/product.service.js";
 import imageService from "../images/image.service.js";
 
 class StatsService {

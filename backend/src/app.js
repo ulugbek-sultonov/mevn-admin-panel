@@ -3,9 +3,9 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import config from "./config/env.js";
 import {notFound, errorHandler} from "./common/middlewares/error.js";
-import productRouter from "../routes/product.router.js";
 import authRouter from "../routes/auth.router.js";
 import categoryRoutes from "./modules/categories/category.routes.js";
+import productRoutes from "./modules/products/product.routes.js";
 import imageRoutes from "./modules/images/image.routes.js";
 import statsRoutes from "./modules/stats/stats.routes.js";
 
@@ -31,9 +31,9 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use("/api/product", productRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/products", productRoutes);
 app.use("/api/images", imageRoutes);
 app.use("/api/stats", statsRoutes);
 

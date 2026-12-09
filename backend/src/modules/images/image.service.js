@@ -1,7 +1,7 @@
 import HttpError from "../../common/http-error.js";
 import {createdStats} from "../../common/created-stats.js";
 import * as storage from "../../integrations/storage.js";
-import productService from "../../../services/product.service.js";
+import productService from "../products/product.service.js";
 import Image from "./image.model.js";
 
 class ImageService {
@@ -28,13 +28,16 @@ class ImageService {
     const image = await Image.findById(id);
     if (!image) throw HttpError.NotFoundError("Rasm topilmadi");
 
-    // ponytail: products still keep the URL as text; becomes a ref check in phase 4.
-    const products = await productService.countByPictureUrl(image.url);
+    const products = await productService.countByImage(image._id);
     if (products) throw new HttpError(`Rasm ${products} ta mahsulotda ishlatilmoqda`, 409);
 
     // Record first: a file left in the bucket is harmless, a record without a file is a broken link.
     await image.deleteOne();
     await storage.remove(image.fileId).catch((e) => console.error(`Orphan file ${image.fileId}:`, e.message));
+  }
+
+  async exists(id) {
+    return Boolean(await Image.exists({_id: id}));
   }
 
   stats() {

@@ -22,7 +22,9 @@ function toHttp(err) {
     return {status: 400, message: `Noto'g'ri qiymat: ${err.path}`};
   }
   if (err instanceof mongoose.Error.ValidationError) {
-    return {status: 400, message: "Ma'lumotlar noto'g'ri", details: {errors: Object.keys(err.errors)}};
+    // Same { path, msg } shape as express-validator errors.
+    const errors = Object.values(err.errors).map(({path, message}) => ({path, msg: message}));
+    return {status: 400, message: "Ma'lumotlar noto'g'ri", details: {errors}};
   }
   if (err?.code === 11000) {
     return {status: 409, message: "Bunday yozuv allaqachon mavjud", details: {fields: Object.keys(err.keyValue ?? {})}};

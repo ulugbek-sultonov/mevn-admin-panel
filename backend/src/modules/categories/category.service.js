@@ -1,6 +1,6 @@
 import HttpError from "../../common/http-error.js";
 import {createdStats} from "../../common/created-stats.js";
-import productService from "../../../services/product.service.js";
+import productService from "../products/product.service.js";
 import Category from "./category.model.js";
 
 class CategoryService {
@@ -25,6 +25,10 @@ class CategoryService {
     }
     const category = await Category.findByIdAndDelete(id);
     if (!category) throw HttpError.NotFoundError("Kategoriya topilmadi");
+  }
+
+  async exists(id) {
+    return Boolean(await Category.exists({_id: id}));
   }
 
   stats() {
