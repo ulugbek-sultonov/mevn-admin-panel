@@ -10,6 +10,5 @@ const fileMiddleware = multer({storage}).single("image");
 router.get('/get', ImageController.getAll)
 router.post('/create', authMiddleware, fileMiddleware, ImageController.create)
 router.delete('/delete/:id', authMiddleware, ImageController.delete)
-router.get('/statistics', ImageController.getImageStatistics)
 
 export default router;

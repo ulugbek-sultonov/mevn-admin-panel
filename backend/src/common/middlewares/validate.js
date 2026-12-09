@@ -5,7 +5,7 @@ export const validate = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return next(
-      HttpError.BadRequestError("Error with validation", {
+      HttpError.BadRequestError("Ma'lumotlar noto'g'ri", {
         errors: errors.array(),
       })
     );

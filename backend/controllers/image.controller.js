@@ -1,5 +1,4 @@
 import ImageService from "../services/image.service.js";
-import ImageModel from "../models/image.model.js";
 import ImageDTO from "../dtos/image.dto.js";
 
 class ImageController {
@@ -34,17 +33,6 @@ class ImageController {
         message: "Rasm muvaffaqiyatli o'chirildi",
         data: deletedImage,
       });
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  async getImageStatistics(req, res, next) {
-    try {
-      const total = await ImageModel.countDocuments({})
-      const lastThreeDays = await ImageModel.countDocuments({createdAt: {$gte: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)}})
-      const lastTwentyFourHours = await ImageModel.countDocuments({createdAt: {$gte: new Date(Date.now() - 24 * 60 * 60 * 1000)}})
-      res.status(200).json({total, lastThreeDays, lastTwentyFourHours})
     } catch (error) {
       next(error);
     }

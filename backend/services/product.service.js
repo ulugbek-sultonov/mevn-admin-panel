@@ -1,12 +1,13 @@
 import HttpError from "../src/common/http-error.js";
 import productModel from "../models/product.model.js";
+import {createdStats} from "../src/common/created-stats.js";
 
 class ProductService {
   async getAll() {
     const allProducts = await productModel
       .find()
       .populate("author", "userName")
-      .populate("category", "categoryName")
+      .populate("category", "name")
       .sort({createdAt: -1})
     if (!allProducts) throw HttpError.NotFoundError("Mahsulotlar topilmadi!");
     return allProducts;
@@ -31,8 +32,16 @@ class ProductService {
     return await productModel.findByIdAndUpdate(id, product, {new: true});
   }
 
+  countByCategory(categoryId) {
+    return productModel.countDocuments({category: categoryId});
+  }
+
+  stats() {
+    return createdStats(productModel);
+  }
+
   async getOne(id) {
-    const product = await productModel.findById(id).populate("category", "categoryName");
+    const product = await productModel.findById(id).populate("category", "name");
     if (!product) throw HttpError.BadRequestError("Mahsulot topilmadi");
     return product;
   }

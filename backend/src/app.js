@@ -5,8 +5,9 @@ import config from "./config/env.js";
 import {notFound, errorHandler} from "./common/middlewares/error.js";
 import productRouter from "../routes/product.router.js";
 import authRouter from "../routes/auth.router.js";
-import categoryRouter from "../routes/category.router.js";
 import imagesRouter from "../routes/images.router.js";
+import categoryRoutes from "./modules/categories/category.routes.js";
+import statsRoutes from "./modules/stats/stats.routes.js";
 
 // Builds the app without listening, so tests can start it on any port.
 const app = express();
@@ -16,7 +17,7 @@ app.use(
   cors({
     origin: config.clientUrl,
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
@@ -33,7 +34,8 @@ app.use((req, res, next) => {
 app.use("/api/product", productRouter);
 app.use("/api/images", imagesRouter);
 app.use("/api/auth", authRouter);
-app.use("/api/category", categoryRouter);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/stats", statsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

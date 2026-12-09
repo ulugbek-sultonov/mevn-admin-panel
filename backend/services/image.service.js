@@ -1,6 +1,7 @@
 import HttpError from "../src/common/http-error.js";
 import ImageModel from "../models/image.model.js";
 import FileService from "./file.service.js";
+import {createdStats} from "../src/common/created-stats.js";
 
 class ImageService {
   async getAll({page, limit}) {
@@ -28,6 +29,10 @@ class ImageService {
     } catch (error) {
       throw error;
     }
+  }
+
+  stats() {
+    return createdStats(ImageModel);
   }
 
   async delete(id) {

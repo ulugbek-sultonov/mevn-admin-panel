@@ -1,6 +1,5 @@
 import productService from "../services/product.service.js";
 import HttpError from "../src/common/http-error.js";
-import ProductModel from "../models/product.model.js";
 
 class ProductController {
   async getAll(req, res, next) {
@@ -56,17 +55,6 @@ class ProductController {
     try {
       const product = await productService.getOne(req.params.id);
       res.status(200).json(product);
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  async getProductsStatistics(req, res, next) {
-    try {
-      const total = await ProductModel.countDocuments({})
-      const lastThreeDays = await ProductModel.countDocuments({createdAt: {$gte: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)}})
-      const lastTwentyFourHours = await ProductModel.countDocuments({createdAt: {$gte: new Date(Date.now() - 24 * 60 * 60 * 1000)}})
-      res.status(200).json({total, lastThreeDays, lastTwentyFourHours})
     } catch (error) {
       next(error);
     }

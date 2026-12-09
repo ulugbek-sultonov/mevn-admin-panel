@@ -10,6 +10,5 @@ router.post("/create", authMiddleware, productController.create);
 router.put("/edit/:id", authMiddleware, authorMiddleware, productController.edit);
 router.delete("/delete/:id", authMiddleware, authorMiddleware, productController.delete);
 router.get("/get-one/:id", productController.getOne);
-router.get("/statistics", productController.getProductsStatistics);
 
 export default router;

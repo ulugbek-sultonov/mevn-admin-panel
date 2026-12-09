@@ -57,6 +57,7 @@ backend/
 │  ├─ common/
 │  │  ├─ http-error.js       # HttpError (hozirgi BaseError)
 │  │  ├─ pagination.js       # page/limit'ni o'qish, limit ≤ 100
+│  │  ├─ created-stats.js    # { total, last24h, last3d } istalgan model uchun
 │  │  └─ middlewares/
 │  │     ├─ auth.js          # requireAuth
 │  │     ├─ validate.js      # express-validator natijasi → 400
@@ -338,7 +339,7 @@ Har bir bosqich alohida chiqadi va ishlaydigan holatda qoladi.
 |---|---|---|
 | 0 ✅ | **Shoshilinch tuzatishlar, eski kodda (2026-12-09):** `GET /auth/get-user` olib tashlandi (frontend ishlatmasdi), `product.edit` endi `author` ni o'zgartirmaydi, `POST /auth/register` yopildi, uning o'rniga `npm run create-user` skripti | register rejimi login sahifasidan olib tashlandi |
 | 1 ✅ | **Skelet (2026-12-09):** `src/app.js` + `src/server.js`, `src/config/env.js`, `src/common/` (`HttpError`, `auth`, `validate`, `notFound` + `errorHandler`), Express 5, o'lik kod, 8 ta paket, `vercel.json` va `README.md` olib tashlandi, `npm audit fix`. Domen papkalari (`routes/`, `controllers/`, `services/`, `models/`, `dtos/`, `validators/`, `middlewares/author`) o'z moduli ko'chirilguncha `backend/` ildizida qoladi | yo'q. Faqat noma'lum yo'l endi HTML emas, JSON `404` qaytaradi; noto'g'ri ID va JSON `500` emas, `400` |
-| 2 | **`categories` va `stats`** — eng sodda modullar, yangi qolip shularda sinaladi | API yo'llari va javob shakli |
+| 2 ✅ | **`categories` va `stats` (2026-12-09):** `src/modules/categories` (model `categoryName` → `name`, unique indeks, validator, `409` mahsuloti bor kategoriyada), `src/modules/stats` (`GET /api/stats`, auth bilan). Eski `/api/category/*` va uchta `/statistics` olib tashlandi. Statistikani har bir modul service'i `createdStats()` orqali beradi | yo'q: frontend'da bu endpointlarni ishlatadigan sahifa hali yo'q |
 | 3 | **`images`:** `node-appwrite`, diskka yozmaslik, `url` ni hisoblash | yuklash, ro'yxat |
 | 4 | **`products`:** `image` ref'iga migratsiya skripti (`pictureUrl` → `Image._id`), validatorlar | forma, ro'yxat |
 | 5 | **`auth`:** sessions, rotation, reset token, rate-limit, `create-user` skriptini yangi modulga ko'chirish, `/activation` ni olib tashlash | login/refresh/logout |
