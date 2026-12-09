@@ -1,0 +1,11 @@
+node_modules
+dist
+.env
+.env.local
+*.local
+*~
+.vite
+
+# Claude Code skills installed locally (npx skills)
+.claude/skills/
+skills-lock.json
