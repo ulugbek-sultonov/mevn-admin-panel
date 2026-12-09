@@ -36,6 +36,10 @@ class ProductService {
     return productModel.countDocuments({category: categoryId});
   }
 
+  countByPictureUrl(url) {
+    return productModel.countDocuments({pictureUrl: url});
+  }
+
   stats() {
     return createdStats(productModel);
   }

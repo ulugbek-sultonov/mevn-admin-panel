@@ -28,7 +28,8 @@ function toHttp(err) {
     return {status: 409, message: "Bunday yozuv allaqachon mavjud", details: {fields: Object.keys(err.keyValue ?? {})}};
   }
   if (err instanceof multer.MulterError) {
-    return {status: 400, message: err.message};
+    if (err.code === "LIMIT_FILE_SIZE") return {status: 413, message: "Fayl hajmi juda katta"};
+    return {status: 400, message: `Fayl yuklashda xato: ${err.message}`, details: {field: err.field}};
   }
   // body-parser: malformed JSON or a body over the size limit
   if (err?.type === "entity.parse.failed") return {status: 400, message: "JSON noto'g'ri"};

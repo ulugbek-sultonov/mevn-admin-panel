@@ -292,16 +292,17 @@ O'zgarishlar:
 | ✅ `appwrite` | 1-bosqichda: yuklash va o'chirish baribir REST orqali edi, `getFileView`/`updateFile` ishlatilmasdi |
 | ✅ `dotenv`, `nodemon` | 1-bosqichda: Node 20: `--env-file`, `--watch` |
 | ✅ `express-fileupload`, `uploadthing`, `uuid`, `rimraf`, `stream` | 1-bosqichda: ishlatilmasdi |
-| `axios`, `form-data` | 3-bosqichda: `node-appwrite` hammasini qiladi |
+| ✅ `axios`, `form-data` | 3-bosqichda: `node-appwrite` hammasini qiladi |
 
 | Qo'shiladi | Sababi |
 |---|---|
-| `node-appwrite` | server SDK, `InputFile.fromBuffer` |
+| ✅ `node-appwrite` | 3-bosqichda: server SDK, `InputFile.fromBuffer` |
 | `express-rate-limit` | auth endpointlarini himoyalash |
 
 | Yangilanadi | |
 |---|---|
 | ✅ `express` 4 → 5 | async xatolar. Controller'lardagi `try/catch` modullar ko'chirilganda (2–5) olib tashlanadi |
+| ✅ `multer` 1 → 2 | 3-bosqichda: 1.x dagi DoS zaifliklari |
 | `mongoose` 8 → 9, `nodemailer` 6 → 8, `bcrypt` 5 → 6 | `npm audit` dagi qolgan 8 ta zaiflik (3 critical). Major versiya, alohida qadam |
 
 Qoladi: `mongoose`, `express-validator`, `multer`, `jsonwebtoken`, `bcrypt`, `cookie-parser`,
@@ -340,7 +341,7 @@ Har bir bosqich alohida chiqadi va ishlaydigan holatda qoladi.
 | 0 ✅ | **Shoshilinch tuzatishlar, eski kodda (2026-12-09):** `GET /auth/get-user` olib tashlandi (frontend ishlatmasdi), `product.edit` endi `author` ni o'zgartirmaydi, `POST /auth/register` yopildi, uning o'rniga `npm run create-user` skripti | register rejimi login sahifasidan olib tashlandi |
 | 1 ✅ | **Skelet (2026-12-09):** `src/app.js` + `src/server.js`, `src/config/env.js`, `src/common/` (`HttpError`, `auth`, `validate`, `notFound` + `errorHandler`), Express 5, o'lik kod, 8 ta paket, `vercel.json` va `README.md` olib tashlandi, `npm audit fix`. Domen papkalari (`routes/`, `controllers/`, `services/`, `models/`, `dtos/`, `validators/`, `middlewares/author`) o'z moduli ko'chirilguncha `backend/` ildizida qoladi | yo'q. Faqat noma'lum yo'l endi HTML emas, JSON `404` qaytaradi; noto'g'ri ID va JSON `500` emas, `400` |
 | 2 ✅ | **`categories` va `stats` (2026-12-09):** `src/modules/categories` (model `categoryName` → `name`, unique indeks, validator, `409` mahsuloti bor kategoriyada), `src/modules/stats` (`GET /api/stats`, auth bilan). Eski `/api/category/*` va uchta `/statistics` olib tashlandi. Statistikani har bir modul service'i `createdStats()` orqali beradi | yo'q: frontend'da bu endpointlarni ishlatadigan sahifa hali yo'q |
-| 3 | **`images`:** `node-appwrite`, diskka yozmaslik, `url` ni hisoblash | yuklash, ro'yxat |
+| 3 ✅ | **`images` (2026-12-09):** `src/modules/images` + `src/integrations/storage.js` (`node-appwrite`), `common/middlewares/upload.js` (5 MB, rasm turlari, `413`/`415`), `common/pagination.js`. Fayl diskka yozilmaydi; `url` saqlanmaydi, `fileId` dan hisoblanadi; DB yozuvi yiqilsa fayl bucket'dan o'chiriladi. `GET/POST /api/images`, `DELETE /api/images/:id` (`204`; mahsulotda ishlatilsa `409`, hozircha `pictureUrl` matni bo'yicha). `file.service.js`, `image.dto.js`, `axios`, `form-data` olib tashlandi | yo'q: frontend'da rasmlar sahifasi hali yo'q |
 | 4 | **`products`:** `image` ref'iga migratsiya skripti (`pictureUrl` → `Image._id`), validatorlar | forma, ro'yxat |
 | 5 | **`auth`:** sessions, rotation, reset token, rate-limit, `create-user` skriptini yangi modulga ko'chirish, `/activation` ni olib tashlash | login/refresh/logout |
 | 6 | **Testlar** va `.env.example` yangilanadi | — |

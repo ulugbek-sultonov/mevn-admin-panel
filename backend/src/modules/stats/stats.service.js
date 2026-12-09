@@ -1,6 +1,6 @@
 import categoryService from "../categories/category.service.js";
 import productService from "../../../services/product.service.js";
-import imageService from "../../../services/image.service.js";
+import imageService from "../images/image.service.js";
 
 class StatsService {
   async get() {
