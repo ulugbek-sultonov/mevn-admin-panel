@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_API_URL: string;
+  /** Backend origin without /api; empty when the API is served from the same origin. */
+  readonly VITE_API_URL?: string;
 }
 
 interface ImportMeta {

@@ -11,6 +11,9 @@ export default {
     loginTitle: "Tizimga kirish",
     loginHint: "Email va parolingizni kiriting",
     loginSubmit: "Kirish",
+    demoTitle: "Demo akkaunt",
+    demoHint: "{email} / {password} — maʼlumotlar har kuni tiklanadi.",
+    demoSignIn: "Demo bilan kirish",
     forgotTitle: "Parolni tiklash",
     forgotHint: "Emailingizga parolni tiklash havolasini yuboramiz",
     forgotSubmit: "Havolani yuborish",
@@ -48,7 +51,7 @@ export default {
   images: {
     upload: "Rasm yuklash",
     uploaded: "Rasm yuklandi",
-    hint: "JPG, PNG, WebP, GIF yoki SVG, 5 MB gacha",
+    hint: "JPG, PNG, WebP, GIF yoki SVG, 4 MB gacha",
     deleteConfirm: "Rasmni oʻchirasizmi?",
     emptyTitle: "Hozircha rasm yoʻq",
     emptySubtitle: "Mahsulotlarga biriktirish uchun rasm yuklang",

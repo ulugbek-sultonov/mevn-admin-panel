@@ -13,6 +13,9 @@ export default {
     loginTitle: "Sign in",
     loginHint: "Enter your email and password",
     loginSubmit: "Sign in",
+    demoTitle: "Demo account",
+    demoHint: "{email} / {password} — data is reset every day.",
+    demoSignIn: "Sign in to the demo",
     forgotTitle: "Reset password",
     forgotHint: "We will email you a link to reset your password",
     forgotSubmit: "Send link",
@@ -50,7 +53,7 @@ export default {
   images: {
     upload: "Upload image",
     uploaded: "Image uploaded",
-    hint: "JPG, PNG, WebP, GIF or SVG, up to 5 MB",
+    hint: "JPG, PNG, WebP, GIF or SVG, up to 4 MB",
     deleteConfirm: "Delete this image?",
     emptyTitle: "No images yet",
     emptySubtitle: "Upload images to attach them to products",

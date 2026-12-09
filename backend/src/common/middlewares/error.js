@@ -10,7 +10,8 @@ export function notFound(req, res, next) {
 // Express treats a 4-argument middleware as the error handler, so `next` stays.
 export function errorHandler(err, req, res, next) {
   const {status, message, details = null} = toHttp(err);
-  if (status >= 500) console.error(`${req.method} ${req.originalUrl}`, err);
+  // Unexpected failures only; a deliberate HttpError (e.g. 503 "reset is off") is not a bug.
+  if (status >= 500 && !(err instanceof HttpError)) console.error(`${req.method} ${req.originalUrl}`, err);
   res.status(status).json({message, details});
 }
 

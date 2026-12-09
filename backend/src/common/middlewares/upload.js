@@ -1,8 +1,9 @@
 import multer from "multer";
 import HttpError from "../http-error.js";
 
-// Same limits as the Appwrite bucket, checked before the file is sent there.
-const MAX_SIZE = 5_000_000;
+// Checked before the file is sent to Appwrite. 4 MB, not the bucket's 5 MB: Vercel
+// functions refuse request bodies over 4.5 MB before our code runs.
+const MAX_SIZE = 4_000_000;
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
 
 const multerSingle = (field) =>

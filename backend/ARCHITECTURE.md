@@ -366,21 +366,43 @@ Eski va yangi API'ni yonma-yon saqlash shart emas.
 
 1. **Register yopiq.** Foydalanuvchini `npm run create-user` qo'shadi. Kelajakda register
    qaytsa, u bilan birga `role` va email tasdiqlash ham qaytadi.
-2. **Vercel'ga deploy qilinmaydi.** `vercel.json` 1-bosqichda olib tashlanadi.
+2. ~~Vercel'ga deploy qilinmaydi.~~ 2026-12-09 da qayta ko'rib chiqildi: loyiha portfolio uchun
+   Vercel'da public demo sifatida chiqadi, pastdagi [Deploy](#deploy-vercel) bo'limiga qarang.
 3. **Mahsulotni yaratuvchisidan boshqa odam ham tahrirlay oladi, hamma teng.**
    `author.middleware` 4-bosqichda olib tashlanadi. 0-bosqichda u hali turibdi.
 
 ---
+
+## Deploy (Vercel)
+
+Bitta Vercel loyihasi, bitta domen (`admin.sultonovdev.uz`):
+
+- **Frontend** — `frontend/dist` statik fayllar. `VITE_API_URL` bo'sh, API shu domenning `/api` ida.
+- **Backend** — `api/index.js` serverless funksiya, u `backend/src/serverless.js` ni chaqiradi.
+  `vercel.json` hamma `/api/*` so'rovlarini unga, qolganini SPA'ning `index.html` iga yo'naltiradi.
+  Bir domen bo'lgani uchun refresh cookie (`SameSite=Lax`, `Secure`) cross-site muammosiz ishlaydi.
+- **MongoDB ulanishi** har "issiq" funksiya nusxasida bir marta ochiladi va qayta ishlatiladi.
+- **`trust proxy`** Vercel'da (`VERCEL=1`) avtomatik yoqiladi, rate-limit haqiqiy IP bo'yicha ishlaydi.
+- **Yuklash limiti 4 MB**: Vercel funksiyalari 4.5 MB dan katta so'rov tanasini o'zi rad etadi.
+- **Parol tiklash** prod'da SMTP'siz `503` qaytaradi; havolalar log'ga yozilmaydi.
+- **Demo:** `DEMO_EMAIL` / `DEMO_PASSWORD` berilsa, login sahifasi `GET /api/demo/account` dan
+  akkauntni ko'rsatadi. Vercel Cron har kuni 03:00 (UTC) da `GET /api/demo/reset` ni
+  `CRON_SECRET` bilan chaqiradi: katalog o'chiriladi va `src/modules/demo/demo.data.js` dagi
+  namunalar (SVG rasmlar bilan) qayta yoziladi. Shuning uchun demo **alohida bazada** ishlaydi.
+  Birinchi to'ldirish: `npm run seed-demo`.
+- **Atlas IP ro'yxati:** Vercel funksiyalarining IP manzili doimiy emas, shuning uchun
+  `0.0.0.0/0` ochiladi; himoyani DB foydalanuvchisining paroli ushlaydi.
+- **Frontend build'i** `vite build` (typecheck'siz): kit'dagi eski `TS6133` ogohlantirishlari
+  `npm run build` ni to'xtatadi.
 
 ## Ochiq qolganlar
 
 - **Eski parolni qabul qilish yo'li:** `auth.service.js` dagi `legacyEscape`. Hamma foydalanuvchi
   bir marta login qilgach olib tashlanadi. Shu bilan birga `auth.controller.js` dagi eski
   `path=/` cookie'ni tozalash qatori ham ketadi.
-- **Proxy ortida ishga tushirilsa:** `app.set("trust proxy", 1)` kerak, aks holda rate-limit
-  hamma mijozni bitta IP deb sanaydi.
-- **Frontend sahifalari yo'q:** mahsulotlar, kategoriyalar, rasmlar va dashboard statistikasi
-  uchun API tayyor.
+- **Frontend mobil ko'rinishi yo'q:** layout faqat desktop uchun.
+- **Rasm preview yo'q:** Appwrite bepul tarifi `/preview` ni `403` bilan yopadi; asl rasmlar
+  ishlatiladi. Sekinlashsa — yuklashda `sharp` bilan thumbnail.
 - **Eski `tokens` kolleksiyasi** Atlas'da hali turibdi, kod uni ishlatmaydi.
 
 ## Eski kodning muammolari va yechimlar

@@ -14,4 +14,6 @@ Each app has its own `package.json`, `node_modules` and `.env` (see `.env.exampl
 - `cd backend && npm test` — API tests against a separate `<db>-test` database
 - `cd backend && npm run create-user -- <email> <name>` — add a user or reset their password (public register is closed)
 
-Backend target architecture and migration phases: [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
+Backend architecture, migration phases and the Vercel deploy: [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
+
+Deploy: one Vercel project from the repo root (`vercel.json`, `api/index.js`); `frontend/dist` is the site, `/api/*` runs `backend/` as a function.

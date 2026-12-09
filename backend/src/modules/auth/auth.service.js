@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 import config from "../../config/env.js";
 import HttpError from "../../common/http-error.js";
 import {signAccessToken} from "../../common/access-token.js";
-import {sendMail} from "../../integrations/mailer.js";
+import {canSendMail, sendMail} from "../../integrations/mailer.js";
 import User from "./user.model.js";
 import Session from "./session.model.js";
 
@@ -81,6 +81,7 @@ class AuthService {
   }
 
   async forgotPassword({email}) {
+    if (!canSendMail) throw new HttpError("Parolni tiklash bu serverda o'chirilgan. Administratorga murojaat qiling", 503);
     const user = await User.findOne({email});
     if (!user) return; // same 204 either way: don't reveal which emails exist
 

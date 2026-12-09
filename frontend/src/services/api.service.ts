@@ -6,7 +6,8 @@ export const TOKEN_KEY = "accessToken";
 
 /** Every request goes through this instance; components never call axios directly. */
 export const api = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL}/api`,
+  // Empty VITE_API_URL (production): the API is on the same origin under /api.
+  baseURL: `${import.meta.env.VITE_API_URL ?? ""}/api`,
   // the refresh token lives in an httpOnly cookie
   withCredentials: true,
 });

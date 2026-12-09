@@ -13,6 +13,9 @@ export default {
     loginTitle: "Вход в систему",
     loginHint: "Введите email и пароль",
     loginSubmit: "Войти",
+    demoTitle: "Демо-аккаунт",
+    demoHint: "{email} / {password} — данные сбрасываются каждый день.",
+    demoSignIn: "Войти в демо",
     forgotTitle: "Восстановление пароля",
     forgotHint: "Мы отправим ссылку для сброса пароля на ваш email",
     forgotSubmit: "Отправить ссылку",
@@ -50,7 +53,7 @@ export default {
   images: {
     upload: "Загрузить изображение",
     uploaded: "Изображение загружено",
-    hint: "JPG, PNG, WebP, GIF или SVG, до 5 МБ",
+    hint: "JPG, PNG, WebP, GIF или SVG, до 4 МБ",
     deleteConfirm: "Удалить изображение?",
     emptyTitle: "Изображений пока нет",
     emptySubtitle: "Загрузите изображения, чтобы прикреплять их к товарам",

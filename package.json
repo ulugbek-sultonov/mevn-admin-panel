@@ -1,0 +1,9 @@
+{
+  "name": "mevn-admin-panel",
+  "private": true,
+  "type": "module",
+  "description": "Vercel deploy root: frontend/ is the static site, api/index.js runs backend/ as a function.",
+  "engines": {
+    "node": "22.x"
+  }
+}

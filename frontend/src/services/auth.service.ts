@@ -5,6 +5,10 @@ export const AuthService = {
   Login(data: { email: string; password: string }) {
     return api.post<AuthResponse>("/auth/login", data);
   },
+  /** Public demo credentials; 404 when the server runs without a demo. */
+  DemoAccount() {
+    return api.get<{ email: string; password: string }>("/demo/account");
+  },
   Logout() {
     return api.post("/auth/logout");
   },

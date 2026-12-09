@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "@/app/config/store/auth";
 import { AuthService } from "@/services/auth.service";
 import { errorMessage } from "@/services/api.service";
-import { AppButton, AppCard, AppFormField, AppInput, AppLogo } from "@/components/ui";
+import { AppAlert, AppButton, AppCard, AppFormField, AppInput, AppLogo } from "@/components/ui";
 
 type Mode = "login" | "forgot";
 
@@ -21,6 +21,20 @@ const error = ref("");
 const sent = ref(false);
 
 const title = computed(() => t(`auth.${mode.value}Title`));
+
+// Public demo (portfolio deploy): the server hands out its demo account; elsewhere it's a 404.
+const demo = ref<{ email: string; password: string } | null>(null);
+onMounted(() => {
+  AuthService.DemoAccount()
+    .then(({ data }) => (demo.value = data))
+    .catch(() => {});
+});
+
+function signInAsDemo() {
+  if (!demo.value) return;
+  Object.assign(form, demo.value);
+  submit();
+}
 
 function switchMode(next: Mode) {
   mode.value = next;
@@ -61,7 +75,12 @@ async function submit() {
         {{ $t("auth.resetSent", { email: form.email }) }}
       </p>
 
-      <form v-else class="flex flex-col gap-4" @submit.prevent="submit">
+      <div v-if="demo && mode === 'login' && !sent" class="flex flex-col gap-3">
+        <AppAlert tone="info" size="sm" :dismissible="false" :title="$t('auth.demoTitle')" :description="$t('auth.demoHint', demo)" />
+        <AppButton variant="secondary" full-width :loading @click="signInAsDemo">{{ $t("auth.demoSignIn") }}</AppButton>
+      </div>
+
+      <form v-if="!sent" class="flex flex-col gap-4" @submit.prevent="submit">
         <AppFormField :label="$t('auth.email')" required>
           <AppInput v-model="form.email" name="email" type="email" autocomplete="username" required />
         </AppFormField>
