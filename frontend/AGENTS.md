@@ -23,7 +23,6 @@ src/
 │   │   ├── router/          # index.ts (auth guard), MainRoutes.ts
 │   │   └── store/           # app-wide Pinia stores (auth.ts)
 │   └── styles/              # tokens.css, themes.css, main.css
-├── assets/icons/            # Figma SVG icons, registered in components/ui/icons.ts
 ├── components/
 │   ├── ui/                  # design-system primitives (App*.vue), barrel index.ts
 │   └── widgets/             # layout widgets (sidebar, toolbar, theme toggle)
@@ -58,7 +57,7 @@ views/products/
 - Use `components/ui` before writing markup. Port a missing component from `../../react-ui-kit/src/components`
   keeping its class strings, so the look stays identical.
 - Merge conflicting classes with `cn()` (`@/utils/cn`); never build class names at runtime.
-- Icons: `<AppIcon name="…">`; a new icon is an SVG in `assets/icons/` plus its name in `icons.ts`.
+- Icons: `<AppIcon name="…">`. They come from `lucide-vue-next` (the Figma set is Lucide at stroke 1.75); a new icon is one import plus one line in `components/ui/icons.ts`. No SVG files.
 - Theme: `data-theme` / `data-accent` / `data-radius` / `data-font-size` on `<html>` (`useThemeSettings`).
 
 ## 4. i18n
