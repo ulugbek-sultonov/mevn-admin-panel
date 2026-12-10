@@ -1,10 +1,12 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { ProductService } from "@/services/product.service";
 import { StatsService } from "@/services/stats.service";
-import type { IStats } from "@/models/catalog";
+import type { IProduct, IStats } from "@/models/catalog";
 
 export const useDashboard = defineStore("dashboard", () => {
   const stats = ref<IStats | null>(null);
+  const recentProducts = ref<IProduct[]>([]);
   const loading = ref(false);
   const error = ref(false);
 
@@ -12,7 +14,12 @@ export const useDashboard = defineStore("dashboard", () => {
     loading.value = true;
     error.value = false;
     try {
-      stats.value = (await StatsService.Get()).data;
+      const [statsRes, productsRes] = await Promise.all([
+        StatsService.Get(),
+        ProductService.List({ page: 1, limit: 5 }),
+      ]);
+      stats.value = statsRes.data;
+      recentProducts.value = productsRes.data.items;
     } catch {
       error.value = true;
     } finally {
@@ -20,5 +27,5 @@ export const useDashboard = defineStore("dashboard", () => {
     }
   }
 
-  return { stats, loading, error, load };
+  return { stats, recentProducts, loading, error, load };
 });

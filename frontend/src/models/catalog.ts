@@ -1,11 +1,8 @@
-// Shapes returned by the backend API (backend/ARCHITECTURE.md, "API").
-
 export interface PageQuery {
   page: number;
   limit: number;
 }
 
-/** `GET` lists with `?page&limit`. */
 export interface Paginated<T> {
   items: T[];
   total: number;
@@ -23,7 +20,6 @@ export interface ICategory {
 export interface IImage {
   _id: string;
   fileId: string;
-  /** Public view URL, computed by the backend. */
   url: string;
   createdAt: string;
 }
@@ -41,14 +37,12 @@ export interface IProduct {
   discountPercent: number;
   discountStart: string | null;
   discountEnd: string | null;
-  /** Price with the discount applied while it is running, otherwise `null`. */
   discountedPrice: number | null;
   createdBy: { id: string; userName: string } | null;
   createdAt: string;
   updatedAt: string;
 }
 
-/** Body of `POST /products` and `PATCH /products/:id`. */
 export interface ProductInput {
   title: string;
   description: string;
@@ -69,13 +63,45 @@ export interface CreatedStats {
   last3d: number;
 }
 
+export interface InventoryStats {
+  value: number;
+  active: number;
+  inactive: number;
+  lowStock: number;
+  outOfStock: number;
+  onDiscount: number;
+}
+
+export interface CategoryStats {
+  _id: string;
+  name: string;
+  count: number;
+  stock: number;
+  value: number;
+}
+
+export interface LowStockItem {
+  _id: string;
+  title: string;
+  stock: number;
+}
+
+export interface DailyCreatedStats {
+  date: string;
+  products: number;
+  images: number;
+}
+
 export interface IStats {
   products: CreatedStats;
   categories: CreatedStats;
   images: CreatedStats;
+  inventory: InventoryStats;
+  byCategory: CategoryStats[];
+  lowStockItems: LowStockItem[];
+  createdByDay: DailyCreatedStats[];
 }
 
-/** `details.errors` of a 400 response: one message per field. */
 export interface FieldError {
   path: string;
   msg: string;

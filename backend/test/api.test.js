@@ -206,3 +206,50 @@ describe("permissions", () => {
     assert.equal((await call("POST", "/categories", {token: body.accessToken, body: {name: "Eski"}})).status, 403);
   });
 });
+
+describe("stats", () => {
+  test("GET /stats returns inventory, byCategory, lowStockItems and createdByDay", async () => {
+    const {body: {accessToken: token}} = await login();
+    const {body: cat} = await call("POST", "/categories", {token, body: {name: "StatsCat"}});
+    const img = await Image.create({fileId: "stats-file"});
+
+    const now = Date.now();
+    const base = {category: cat._id, image: img._id, price: 100, description: "Desc", size: "M"};
+    await call("POST", "/products", {token, body: {...base, title: "Out", stock: 0, isActive: false}});
+    await call("POST", "/products", {token, body: {...base, title: "Low", stock: 3, isActive: true}});
+    await call("POST", "/products", {
+      token,
+      body: {
+        ...base,
+        title: "Disc",
+        stock: 10,
+        isActive: true,
+        discountPercent: 10,
+        discountStart: new Date(now - 60_000).toISOString(),
+        discountEnd: new Date(now + 60_000).toISOString(),
+      },
+    });
+
+    const {status, body} = await call("GET", "/stats", {token});
+    assert.equal(status, 200);
+    assert.deepEqual(body.inventory, {
+      value: 1300,
+      active: 2,
+      inactive: 1,
+      lowStock: 1,
+      outOfStock: 1,
+      onDiscount: 1,
+    });
+    assert.equal(body.byCategory[0].name, "StatsCat");
+    assert.equal(body.byCategory[0].count, 3);
+    assert.deepEqual(
+      body.lowStockItems.map((i) => i.stock),
+      [0, 3],
+    );
+    const today = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Tashkent"}).format(new Date());
+    const todayRow = body.createdByDay.find((d) => d.date === today);
+    assert.ok(todayRow);
+    assert.ok(todayRow.products >= 3);
+    assert.ok(todayRow.images >= 1);
+  });
+});

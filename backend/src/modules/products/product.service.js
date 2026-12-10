@@ -1,8 +1,10 @@
 import HttpError from "../../common/http-error.js";
-import {createdStats} from "../../common/created-stats.js";
+import {createdByDay, createdStats} from "../../common/created-stats.js";
 import categoryService from "../categories/category.service.js";
 import imageService from "../images/image.service.js";
 import Product from "./product.model.js";
+
+export const LOW_STOCK = 5;
 
 const populate = [
   {path: "category", select: "name"},
@@ -62,6 +64,90 @@ class ProductService {
 
   stats() {
     return createdStats(Product);
+  }
+
+  createdByDay(days = 90) {
+    return createdByDay(Product, days);
+  }
+
+  async inventoryStats() {
+    const now = new Date();
+    const [res] = await Product.aggregate([
+      {
+        $facet: {
+          inventory: [
+            {
+              $group: {
+                _id: null,
+                value: {$sum: {$multiply: ["$price", "$stock"]}},
+                active: {$sum: {$cond: ["$isActive", 1, 0]}},
+                inactive: {$sum: {$cond: ["$isActive", 0, 1]}},
+                lowStock: {
+                  $sum: {$cond: [{$and: [{$gt: ["$stock", 0]}, {$lte: ["$stock", LOW_STOCK]}]}, 1, 0]},
+                },
+                outOfStock: {$sum: {$cond: [{$eq: ["$stock", 0]}, 1, 0]}},
+                onDiscount: {
+                  $sum: {
+                    $cond: [
+                      {
+                        $and: [
+                          {$gt: ["$discountPercent", 0]},
+                          {$lte: ["$discountStart", now]},
+                          {$gte: ["$discountEnd", now]},
+                        ],
+                      },
+                      1,
+                      0,
+                    ],
+                  },
+                },
+              },
+            },
+            {$project: {_id: 0}},
+          ],
+          byCategory: [
+            {
+              $group: {
+                _id: "$category",
+                count: {$sum: 1},
+                stock: {$sum: "$stock"},
+                value: {$sum: {$multiply: ["$price", "$stock"]}},
+              },
+            },
+            {
+              $lookup: {
+                from: "categories",
+                localField: "_id",
+                foreignField: "_id",
+                as: "cat",
+              },
+            },
+            {$unwind: "$cat"},
+            {$project: {_id: 1, name: "$cat.name", count: 1, stock: 1, value: 1}},
+            {$sort: {count: -1}},
+          ],
+          lowStockItems: [
+            {$match: {stock: {$lte: LOW_STOCK}}},
+            {$sort: {stock: 1, title: 1}},
+            {$limit: 5},
+            {$project: {_id: 1, title: 1, stock: 1}},
+          ],
+        },
+      },
+    ]);
+
+    return {
+      inventory: res.inventory[0] ?? {
+        value: 0,
+        active: 0,
+        inactive: 0,
+        lowStock: 0,
+        outOfStock: 0,
+        onDiscount: 0,
+      },
+      byCategory: res.byCategory,
+      lowStockItems: res.lowStockItems,
+    };
   }
 
   async #assertRefsExist({category, image}) {

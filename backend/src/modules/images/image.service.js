@@ -1,5 +1,5 @@
 import HttpError from "../../common/http-error.js";
-import {createdStats} from "../../common/created-stats.js";
+import {createdByDay, createdStats} from "../../common/created-stats.js";
 import * as storage from "../../integrations/storage.js";
 import productService from "../products/product.service.js";
 import Image from "./image.model.js";
@@ -42,6 +42,10 @@ class ImageService {
 
   stats() {
     return createdStats(Image);
+  }
+
+  createdByDay(days = 90) {
+    return createdByDay(Image, days);
   }
 }
 
