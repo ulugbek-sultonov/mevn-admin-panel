@@ -14,16 +14,16 @@ export const useDashboard = defineStore("dashboard", () => {
     loading.value = true;
     error.value = false;
     try {
-      const [statsRes, productsRes] = await Promise.all([
-        StatsService.Get(),
-        ProductService.List({ page: 1, limit: 5 }),
-      ]);
-      stats.value = statsRes.data;
-      recentProducts.value = productsRes.data.items;
+      stats.value = (await StatsService.Get()).data;
     } catch {
       error.value = true;
     } finally {
       loading.value = false;
+    }
+    try {
+      recentProducts.value = (await ProductService.List({ page: 1, limit: 5 })).data.items;
+    } catch {
+      recentProducts.value = [];
     }
   }
 

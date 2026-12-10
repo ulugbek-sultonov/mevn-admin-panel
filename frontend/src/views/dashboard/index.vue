@@ -3,7 +3,7 @@ import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "@/app/config/store/auth";
 import { AppAlert, AppBadge, AppButton, AppCard, AppCardHeader, AppTable, type AppTableColumn } from "@/components/ui";
-import type { CategoryStats, IProduct, IStats, LowStockItem } from "@/models/catalog";
+import type { CategoryStats, IProduct, LowStockItem } from "@/models/catalog";
 import { useDashboard } from "./store";
 
 const { t, n } = useI18n();
@@ -16,7 +16,7 @@ const CARDS: { key: CreatedKey; label: string; to: string }[] = [
   { key: "categories", label: "menu.categories", to: "Categories" },
   { key: "images", label: "menu.images", to: "Images" },
 ];
-const cards = computed(() => CARDS.map((card) => ({ ...card, stats: dashboard.stats?.[card.key] as IStats[CreatedKey] | undefined })));
+const cards = computed(() => CARDS.map((card) => ({ ...card, stats: dashboard.stats?.[card.key] })));
 const inv = computed(() => dashboard.stats?.inventory);
 
 const categoryColumns = computed<AppTableColumn<CategoryStats>[]>(() => [
@@ -49,9 +49,9 @@ onMounted(dashboard.load);
         <p class="text-body text-(--color-text-muted)">{{ $t("dashboard.welcome", { name: auth.user?.userName ?? "" }) }}</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <AppButton size="sm" variant="primary" icon-left="plus" @click="$router.push({ name: 'ProductNew' })">{{ $t("dashboard.quickProduct") }}</AppButton>
-        <AppButton size="sm" variant="secondary" icon-left="plus" @click="$router.push({ name: 'Categories' })">{{ $t("dashboard.quickCategory") }}</AppButton>
-        <AppButton size="sm" variant="secondary" icon-left="plus" @click="$router.push({ name: 'Images' })">{{ $t("dashboard.quickImage") }}</AppButton>
+        <AppButton size="sm" variant="primary" leading-icon="plus" @click="$router.push({ name: 'ProductCreate' })">{{ $t("dashboard.quickProduct") }}</AppButton>
+        <AppButton size="sm" variant="secondary" leading-icon="plus" @click="$router.push({ name: 'Categories' })">{{ $t("dashboard.quickCategory") }}</AppButton>
+        <AppButton size="sm" variant="secondary" leading-icon="plus" @click="$router.push({ name: 'Images' })">{{ $t("dashboard.quickImage") }}</AppButton>
       </div>
     </div>
 
@@ -123,7 +123,6 @@ onMounted(dashboard.load);
           :rows="dashboard.stats?.byCategory ?? []"
           row-key="_id"
           :loading="dashboard.loading"
-          :empty-title="$t('table.emptyTitle')"
         />
       </AppCard>
 
@@ -134,7 +133,6 @@ onMounted(dashboard.load);
           :rows="dashboard.stats?.lowStockItems ?? []"
           row-key="_id"
           :loading="dashboard.loading"
-          :empty-title="$t('table.emptyTitle')"
         />
       </AppCard>
     </div>
@@ -146,7 +144,6 @@ onMounted(dashboard.load);
         :rows="dashboard.recentProducts"
         row-key="_id"
         :loading="dashboard.loading"
-        :empty-title="$t('table.emptyTitle')"
       />
     </AppCard>
   </div>

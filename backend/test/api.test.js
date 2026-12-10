@@ -210,6 +210,10 @@ describe("permissions", () => {
 describe("stats", () => {
   test("GET /stats returns inventory, byCategory, lowStockItems and createdByDay", async () => {
     const {body: {accessToken: token}} = await login();
+    const {body: before} = await call("GET", "/stats", {token});
+    const today = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Tashkent"}).format(new Date());
+    const beforeToday = before.createdByDay.find((d) => d.date === today) ?? {products: 0, images: 0};
+
     const {body: cat} = await call("POST", "/categories", {token, body: {name: "StatsCat"}});
     const img = await Image.create({fileId: "stats-file"});
 
@@ -229,27 +233,31 @@ describe("stats", () => {
         discountEnd: new Date(now + 60_000).toISOString(),
       },
     });
+    await call("POST", "/products", {token, body: {...base, title: "DiscNoDates", stock: 5, isActive: true, discountPercent: 15}});
 
-    const {status, body} = await call("GET", "/stats", {token});
+    const {status, body: after} = await call("GET", "/stats", {token});
     assert.equal(status, 200);
-    assert.deepEqual(body.inventory, {
-      value: 1300,
-      active: 2,
-      inactive: 1,
-      lowStock: 1,
-      outOfStock: 1,
-      onDiscount: 1,
-    });
-    assert.equal(body.byCategory[0].name, "StatsCat");
-    assert.equal(body.byCategory[0].count, 3);
     assert.deepEqual(
-      body.lowStockItems.map((i) => i.stock),
-      [0, 3],
+      {
+        value: after.inventory.value - before.inventory.value,
+        active: after.inventory.active - before.inventory.active,
+        inactive: after.inventory.inactive - before.inventory.inactive,
+        lowStock: after.inventory.lowStock - before.inventory.lowStock,
+        outOfStock: after.inventory.outOfStock - before.inventory.outOfStock,
+        onDiscount: after.inventory.onDiscount - before.inventory.onDiscount,
+      },
+      {value: 1800, active: 3, inactive: 1, lowStock: 2, outOfStock: 1, onDiscount: 2},
     );
-    const today = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Tashkent"}).format(new Date());
-    const todayRow = body.createdByDay.find((d) => d.date === today);
-    assert.ok(todayRow);
-    assert.ok(todayRow.products >= 3);
-    assert.ok(todayRow.images >= 1);
+    const statsCat = after.byCategory.find((c) => c.name === "StatsCat");
+    assert.ok(statsCat);
+    assert.equal(statsCat.count, 4);
+    assert.deepEqual(
+      after.lowStockItems.map((i) => i.stock),
+      [0, 3, 5],
+    );
+    const afterToday = after.createdByDay.find((d) => d.date === today);
+    assert.ok(afterToday);
+    assert.equal(afterToday.products - beforeToday.products, 4);
+    assert.equal(afterToday.images - beforeToday.images, 1);
   });
 });

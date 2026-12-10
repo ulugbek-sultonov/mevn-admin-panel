@@ -92,8 +92,8 @@ class ProductService {
                       {
                         $and: [
                           {$gt: ["$discountPercent", 0]},
-                          {$lte: ["$discountStart", now]},
-                          {$gte: ["$discountEnd", now]},
+                          {$or: [{$not: ["$discountStart"]}, {$lte: ["$discountStart", now]}]},
+                          {$or: [{$not: ["$discountEnd"]}, {$gte: ["$discountEnd", now]}]},
                         ],
                       },
                       1,
